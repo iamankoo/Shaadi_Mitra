@@ -1,0 +1,94 @@
+/*
+ * Design tokens sampled from the approved mockups in assets/.
+ * Single light theme (owner decision D1: no dark-mode toggle).
+ */
+:root {
+  /* Brand maroons (splash/header backgrounds) */
+  --color-maroon-900: #37010a; /* splash vignette edge */
+  --color-maroon-800: #4f0212; /* splash / header base */
+  --color-maroon-700: #6f0616; /* primary button, hero gradient */
+  --color-maroon-600: #822e21; /* headings on cream */
+
+  /* Golds */
+  --color-gold-500: #d6933c; /* ornaments, dark-template ink */
+  --color-gold-300: #e8bf7a; /* button gradient mid */
+  --color-gold-100: #f3d4a8; /* champagne: CTA pill, text on maroon */
+
+  /* Neutrals */
+  --color-cream-50: #fdf4f0; /* page background below the hero */
+  --color-cream-100: #fdf1e7; /* feature strip card */
+  --color-ink-900: #2a1410;  /* body text on cream */
+  --color-ink-600: #5c4a44;  /* secondary text */
+  --color-white: #ffffff;
+
+  /* Template-specific */
+  --color-navy-900: #000616; /* Royal Dark templates */
+
+  /* Semantic */
+  --color-bg: var(--color-cream-50);
+  --color-text: var(--color-ink-900);
+  --color-text-muted: var(--color-ink-600);
+  --color-header-bg: var(--color-maroon-800);
+  --color-header-text: var(--color-gold-100);
+  --color-accent: var(--color-gold-500);
+  --color-focus: #f0a43a;
+  --color-danger: #b3261e;
+  --color-success: #2e7d32;
+
+  --gradient-gold: linear-gradient(180deg, #fbe7c3 0%, var(--color-gold-100) 45%, var(--color-gold-300) 100%);
+  --gradient-maroon: linear-gradient(180deg, var(--color-maroon-700) 0%, var(--color-maroon-800) 100%);
+
+  /* Typography */
+  --font-ui: 'Poppins', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --font-display: 'Playfair Display', 'Noto Sans Devanagari', Georgia, serif;
+  --font-biodata: 'Noto Sans Devanagari', 'Poppins', sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
+
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+  /* Devanagari needs extra room above/below for matras and conjunct stacks. */
+  --leading-devanagari: 1.65;
+
+  /* Spacing (4 px grid) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* Shape and depth */
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
+  --radius-pill: 999px;
+  --shadow-card: 0 6px 24px rgb(79 2 18 / 0.08), 0 1px 3px rgb(79 2 18 / 0.06);
+  --shadow-button: 0 4px 14px rgb(214 147 60 / 0.35);
+  --shadow-glow: 0 0 24px rgb(243 212 168 / 0.45);
+
+  /* Layout */
+  --touch-target: 2.75rem; /* 44px minimum for every tappable control */
+  --header-height: 4.25rem;
+  --bottom-nav-height: 4.5rem;
+  --content-max: 76rem;
+  --bp-desktop: 1024px; /* documentation only; media queries use the literal value */
+
+  /* A4 page */
+  --a4-width: 210mm;
+  --a4-height: 297mm;
+}
+
+/* Hindi UI: Poppins' Devanagari matches the mockups' bold sans headings. */
+:root:lang(hi) {
+  --font-display: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+}

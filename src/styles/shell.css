@@ -1,0 +1,170 @@
+/*
+ * App shell: header with brand + Hindi/English switch, and the screen area.
+ * Mobile-first: base rules target 320px phones; min-width queries enhance larger screens.
+ * Breakpoints: 400px (large phone), 768px (tablet), 1024px (laptop), 1440px (desktop).
+ */
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--header-height);
+  padding: var(--space-2) var(--space-4);
+  padding-inline: max(var(--space-4), env(safe-area-inset-left)) max(var(--space-4), env(safe-area-inset-right));
+  background: var(--color-header-bg);
+  color: var(--color-header-text);
+  border-bottom: 1px solid rgb(214 147 60 / 0.55);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0; /* allow the brand to shrink instead of pushing the switch off-screen */
+  min-height: var(--touch-target);
+  color: inherit;
+  text-decoration: none;
+}
+
+.brand__mark {
+  flex: none;
+  width: 2.25rem;
+  height: auto;
+}
+
+.brand__wordmark {
+  height: 1.6rem;
+  width: auto;
+  min-width: 0;
+  /* If space ever runs out (e.g. large system font sizes), scale down instead of stretching. */
+  object-fit: contain;
+  object-position: left center;
+}
+
+.lang-switch {
+  flex: none;
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: rgb(0 0 0 / 0.25);
+  border: 1px solid rgb(214 147 60 / 0.6);
+}
+
+.lang-switch__option {
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-header-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lang-switch__option[aria-pressed='true'] {
+  background: var(--gradient-gold);
+  color: var(--color-maroon-800);
+}
+
+/* Short labels ("EN" / "हिं") on narrow phones; full names from 400px up. */
+.lang-switch__long {
+  display: none;
+}
+
+.screen {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4);
+  overflow-wrap: anywhere; /* long unbroken user text must never cause horizontal scroll */
+}
+
+.screen h1 {
+  font-size: var(--text-3xl);
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: var(--space-4) var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-cream-100);
+  border-left: 4px solid var(--color-accent);
+}
+
+.notice--warning {
+  border-left-color: var(--color-danger);
+}
+
+.notice button {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-maroon-700);
+  border-radius: var(--radius-pill);
+  background: var(--color-white);
+}
+
+/* Placeholder screens (replaced in Phases 3–5): touch-friendly buttons. */
+.screen button {
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
+  padding: 0 var(--space-5);
+}
+
+@media (min-width: 400px) {
+  .lang-switch__long {
+    display: inline;
+  }
+
+  .lang-switch__short {
+    display: none;
+  }
+
+  .lang-switch__option {
+    padding: 0 var(--space-4);
+  }
+
+  .brand__mark {
+    width: 2.5rem;
+  }
+
+  .brand__wordmark {
+    height: 1.75rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .screen {
+    padding: var(--space-6) var(--space-5);
+  }
+
+  .screen h1 {
+    font-size: var(--text-4xl);
+  }
+
+  .notice {
+    margin-inline: auto;
+    max-width: calc(var(--content-max) - 2 * var(--space-5));
+  }
+}
+
+@media (min-width: 1024px) {
+  .app-header {
+    padding-inline: var(--space-6);
+  }
+
+  .brand__mark {
+    width: 2.75rem;
+  }
+
+  .brand__wordmark {
+    height: 2.25rem;
+  }
+}

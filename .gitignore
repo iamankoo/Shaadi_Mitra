@@ -1,0 +1,21 @@
+# Dependencies & build output
+node_modules/
+dist/
+.wrangler/
+coverage/
+playwright-report/
+test-results/
+
+# Environment files (never commit; only .env.example is tracked)
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

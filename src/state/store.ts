@@ -1,0 +1,209 @@
+/**
+ * Application state (Preact signals) and the autosave/restore wiring.
+ * The biodata document is the single source of truth for form, preview, storage and PDF.
+ */
+import { batch, computed, effect, signal } from '@preact/signals';
+import { getDictionary } from '../i18n';
+import {
+  clearDocument,
+  getBrowserStorage,
+  loadDocument,
+  loadPrefs,
+  saveDocument,
+  savePrefs,
+  type KeyValueStorage,
+  type LoadResult,
+} from '../storage/local';
+import { createPhotoStore, type PhotoStore } from '../storage/photoStore';
+import { debounce, type Debounced } from '../utils/debounce';
+import {
+  createEmptyDocument,
+  hasUserContent,
+  type BiodataDocument,
+  type Customization,
+  type FamilyDetails,
+  type Lang,
+  type PersonalDetails,
+  type PhotoCrop,
+  type TemplateId,
+} from './schema';
+
+export const AUTOSAVE_DELAY_MS = 400;
+
+/** ok · unavailable (no storage) · quota (last save failed: full) · readonly (newer app's data) */
+export type StorageStatus = 'ok' | 'unavailable' | 'quota' | 'readonly';
+
+export const uiLanguage = signal<Lang>('en');
+/** False until the user picks a language (splash shows until then). */
+export const languageChosen = signal(false);
+export const biodata = signal<BiodataDocument>(createEmptyDocument());
+export const storageStatus = signal<StorageStatus>('ok');
+export const loadOutcome = signal<LoadResult['status'] | null>(null);
+export const photoError = signal(false);
+
+export const strings = computed(() => getDictionary(uiLanguage.value));
+export const hasDraft = computed(() => hasUserContent(biodata.value));
+
+let storage: KeyValueStorage | null = null;
+let photos: PhotoStore | null = null;
+let autosave: Debounced<[BiodataDocument]> | null = null;
+
+export interface StoreOptions {
+  /** Defaults to window.localStorage when usable. Pass null to simulate unavailable storage. */
+  storage?: KeyValueStorage | null;
+  photoStore?: PhotoStore;
+  autosaveDelayMs?: number;
+  /** Event targets for page-lifecycle flushes (defaults to window/document when present). */
+  lifecycle?: { window?: LifecycleTarget; document?: LifecycleTarget & { readonly visibilityState: DocumentVisibilityState } };
+}
+
+interface LifecycleTarget {
+  addEventListener(type: string, listener: () => void): void;
+  removeEventListener(type: string, listener: () => void): void;
+}
+
+/** Loads saved state and starts autosave. Returns a disposer (used by tests). */
+export function initStore(options: StoreOptions = {}): () => void {
+  storage = options.storage === undefined ? getBrowserStorage() : options.storage;
+  photos = options.photoStore ?? createPhotoStore();
+
+  const prefs = loadPrefs(storage);
+  const result = loadDocument(storage);
+
+  batch(() => {
+    uiLanguage.value = prefs.uiLanguage ?? 'en';
+    languageChosen.value = prefs.uiLanguage !== undefined;
+    loadOutcome.value = result.status;
+    storageStatus.value = result.status === 'unavailable' ? 'unavailable' : result.status === 'too-new' ? 'readonly' : 'ok';
+    biodata.value = result.status === 'restored' ? result.doc : createEmptyDocument(uiLanguage.value);
+    photoError.value = false;
+  });
+
+  autosave = debounce((doc: BiodataDocument) => persist(doc), options.autosaveDelayMs ?? AUTOSAVE_DELAY_MS);
+
+  let first = true;
+  const stopEffect = effect(() => {
+    const doc = biodata.value;
+    if (first) {
+      first = false; // don't re-save what was just loaded
+      return;
+    }
+    autosave?.(doc);
+  });
+
+  // Mobile browsers can kill a backgrounded tab without warning: save immediately when hidden.
+  const win = options.lifecycle?.window ?? (typeof window !== 'undefined' ? window : undefined);
+  const doc = options.lifecycle?.document ?? (typeof document !== 'undefined' ? document : undefined);
+  const flushNow = () => autosave?.flush();
+  const onVisibility = () => {
+    if (doc?.visibilityState === 'hidden') flushNow();
+  };
+  win?.addEventListener('pagehide', flushNow);
+  doc?.addEventListener('visibilitychange', onVisibility);
+
+  return () => {
+    autosave?.flush();
+    stopEffect();
+    win?.removeEventListener('pagehide', flushNow);
+    doc?.removeEventListener('visibilitychange', onVisibility);
+    autosave = null;
+  };
+}
+
+function persist(doc: BiodataDocument): void {
+  const status = storageStatus.peek();
+  if (status === 'readonly' || status === 'unavailable') return;
+  const result = saveDocument(storage, doc);
+  storageStatus.value = result === 'ok' ? 'ok' : result;
+}
+
+/** Saves any pending change immediately. */
+export function flushAutosave(): void {
+  autosave?.flush();
+}
+
+// ---------------------------------------------------------------------------------------------
+// Actions
+// ---------------------------------------------------------------------------------------------
+
+function update(change: (doc: BiodataDocument) => BiodataDocument): void {
+  const next = change(biodata.peek());
+  biodata.value = { ...next, updatedAt: new Date().toISOString() };
+}
+
+export function setUiLanguage(lang: Lang): void {
+  batch(() => {
+    uiLanguage.value = lang;
+    languageChosen.value = true;
+  });
+  savePrefs(storage, { uiLanguage: lang });
+}
+
+export function updatePersonal<K extends Exclude<keyof PersonalDetails, 'hasPhoto'>>(key: K, value: PersonalDetails[K]): void {
+  update((d) => ({ ...d, personal: { ...d.personal, [key]: value } }));
+}
+
+export function updateFamily<K extends keyof FamilyDetails>(key: K, value: FamilyDetails[K]): void {
+  update((d) => ({ ...d, family: { ...d.family, [key]: value } }));
+}
+
+export function setTemplate(templateId: TemplateId): void {
+  update((d) => ({ ...d, templateId }));
+}
+
+export function setOutputLanguage(outputLanguage: Lang): void {
+  update((d) => ({ ...d, outputLanguage }));
+}
+
+export function updateCustomization(change: (c: Customization) => Customization): void {
+  update((d) => ({ ...d, customization: change(d.customization) }));
+}
+
+/** D5: resets every customization of the current biodata; the user's data is kept. */
+export function restoreOriginalDesign(): void {
+  update((d) => ({ ...d, customization: {} }));
+}
+
+export function setPhotoCrop(photoCrop: PhotoCrop | null): void {
+  update((d) => ({ ...d, photoCrop }));
+}
+
+/** Stores (or with null, removes) the original photo in IndexedDB. Returns false on failure. */
+export async function setPhoto(photo: Blob | null): Promise<boolean> {
+  try {
+    if (photo) await photos?.save(photo);
+    else await photos?.remove();
+  } catch {
+    photoError.value = true;
+    return false;
+  }
+  photoError.value = false;
+  update((d) => ({ ...d, photoCrop: null, personal: { ...d.personal, hasPhoto: photo !== null } }));
+  return true;
+}
+
+export async function loadPhoto(): Promise<Blob | null> {
+  if (!biodata.peek().personal.hasPhoto) return null;
+  try {
+    return (await photos?.load()) ?? null;
+  } catch {
+    photoError.value = true;
+    return null;
+  }
+}
+
+/** Erases the saved biodata and photo from this device and starts a fresh document. */
+export async function startOver(): Promise<void> {
+  autosave?.cancel();
+  if (storageStatus.peek() !== 'readonly') clearDocument(storage);
+  try {
+    await photos?.remove();
+  } catch {
+    /* nothing stored or storage unavailable */
+  }
+  batch(() => {
+    biodata.value = createEmptyDocument(uiLanguage.peek());
+    loadOutcome.value = 'empty';
+    photoError.value = false;
+  });
+}
