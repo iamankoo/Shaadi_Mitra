@@ -1,0 +1,117 @@
+/* Create Biodata entry (Phase 3). */
+.editor-entry h1 {
+  color: var(--color-maroon-700);
+}
+
+.editor-entry__lead {
+  margin: var(--space-2) 0 var(--space-5);
+  color: var(--color-text-muted);
+}
+
+.editor-entry__grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.editor-entry__card,
+.editor-entry__next {
+  padding: var(--space-4);
+  border: 1px solid rgb(214 147 60 / 0.45);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  box-shadow: var(--shadow-card);
+}
+
+.editor-entry h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  font-size: var(--text-xl);
+  color: var(--color-maroon-800);
+}
+
+.editor-entry__template {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+.editor-entry__template img {
+  flex: none;
+  width: clamp(6rem, 28vw, 8.5rem);
+  aspect-ratio: 210 / 297;
+  height: auto;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 6px 18px rgb(42 20 16 / 0.18);
+}
+
+.editor-entry__template > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.editor-entry__template-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: var(--color-maroon-800);
+}
+
+.editor-entry__muted {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-muted);
+}
+
+.editor-entry__langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.editor-entry__lang {
+  flex: 1 1 8rem;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--color-maroon-700);
+  border-radius: var(--radius-pill);
+  background: var(--color-white);
+  color: var(--color-maroon-700);
+  font-weight: 600;
+}
+
+.editor-entry__lang[aria-pressed='true'] {
+  background: var(--gradient-maroon);
+  color: var(--color-gold-100);
+}
+
+.editor-entry__next {
+  margin-top: var(--space-4);
+  border-style: dashed;
+  background: var(--color-cream-100);
+  box-shadow: none;
+}
+
+.editor-entry__next p {
+  margin: 0;
+}
+
+.editor-entry__saved {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3) !important;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 768px) {
+  .editor-entry__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

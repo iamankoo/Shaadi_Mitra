@@ -89,10 +89,13 @@ async function imageDiff(a: Buffer, b: Buffer, width = 360): Promise<{ mean: num
 const MAX_MEAN_DIFF = 6;
 const MAX_STRONG_PCT = 0.8;
 
-/** Screenshot of the on-screen preview page (the sticky app header hidden so it never overlaps). */
+/**
+ * Screenshot of the on-screen preview page. The sticky header and (since Phase 3) the fixed
+ * mobile tab bar are hidden while capturing, so site chrome never overlaps the page.
+ */
 function previewShot(page: Page, file?: string): Promise<Buffer> {
   return page.locator('.pdf-lab__scaler').screenshot({
-    style: '.app-header { visibility: hidden !important; }',
+    style: '.app-header, .bottom-nav { visibility: hidden !important; }',
     ...(file ? { path: file } : {}),
   });
 }

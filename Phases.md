@@ -74,7 +74,7 @@ its outcome shapes how templates and the preview are built.
   chain because no pre-v1 data exists; Phase 1 e2e runs against the dev server (the
   production build is covered from Phase 2).
 
-## Phase 2 — PDF methods: image download (primary) + native print (secondary), risk-first
+## Phase 2 — PDF methods: image download (primary) + native print (secondary), risk-first ✅ approved 2026-11-30
 Owner decisions D7 + D20: both export options ship.
 - **Primary "Download PDF"** = image-based PDF, exact filename `<username>_BIO-DATA_ARIL-Labs.pdf`.
 - **Secondary "Print / Save as PDF"** = browser-native printing, prioritizing selectable and
@@ -133,8 +133,8 @@ Chrome Android, Safari iOS)
 per-browser availability/labelling of the Print option recorded in `architecture.md`; owner
 approves.
 
-**Results (2026-11-30; owner review decisions D22–D26 applied; awaiting final approval — not
-committed).** Full report: [docs/phase-2-pdf-report.md](docs/phase-2-pdf-report.md); summary in
+**Results (2026-11-30; owner review decisions D22–D26 applied; approved and committed as
+`41ba496`).** Full report: [docs/phase-2-pdf-report.md](docs/phase-2-pdf-report.md); summary in
 `architecture.md` §5.5.
 - **Decision:** primary "Download PDF" = Canvas 2D renderer → JPEG → in-house writer, exact
   filename; secondary "Print / Save as PDF" with the D22 description (selectable English; Hindi
@@ -164,7 +164,7 @@ committed).** Full report: [docs/phase-2-pdf-report.md](docs/phase-2-pdf-report.
 | Responsive (D21): export controls at every viewport, viewport-independent PDFs | ✅ |
 | Comparison table + Print labelling in `architecture.md` | ✅ |
 | `typecheck`, `test`, `build` green; originals unchanged; no new dependencies | ✅ |
-| Owner approval | ⏳ pending |
+| Owner approval | ✅ approved 2026-11-30 |
 
 ## Phase 3 — Splash, language selection & homepage
 **Build**
@@ -188,6 +188,42 @@ committed).** Full report: [docs/phase-2-pdf-report.md](docs/phase-2-pdf-report.
   1024 px, top nav above; hero image keeps its aspect; template cards keep A4 proportions.
 
 **Exit:** owner sign-off on side-by-side screenshots vs. mockups.
+
+**Results (2026-11-30, awaiting owner review — not committed).**
+- **Splash:** rebuilt from the mockups (logo, wordmark, tagline, ring divider, mandalas, leaves,
+  gold swooshes — no screenshot backgrounds). The language buttons are the "Get Started"
+  action; pre-choice text follows the browser language; choice saved; later visits skip it;
+  deep links continue after the choice; `#/welcome` reopens it.
+- **Homepage (EN + HI):** hero with arched (clip-path) photo frame and gold ring divider,
+  4-feature strip, gallery of the four real templates with D19 names and selection (saved in
+  the document), short Help/FAQ section, "Create Your Biodata Now", privacy footer, resume
+  prompt with confirmed "Start a new biodata".
+- **Navigation:** Home · Create Biodata · Templates · Features · Help — top bar ≥ 1024 px,
+  bottom tabs below; hash routes for sections, refresh/back/forward safe; language switch on
+  every screen; no login/account/theme (D1).
+- **Create Biodata entry** (`#/create`): shows the chosen design and biodata language (changeable)
+  from the single `BiodataDocument`; states that the details form is not available yet (Phase 4).
+- **Tests:** 131 unit; full e2e 207 passed / 54 skipped by design (new `site.spec.ts` on
+  desktop + mobile Chromium, Firefox, WebKit and iPhone 15 emulation; responsive matrix 12
+  viewports × EN/HI incl. clipping/overlap/A4-card/nav-mode checks; 8 visual baselines at
+  1672 × 941 and 412 × 915; Phase 1 + Phase 2 suites unchanged in coverage).
+- **Performance (not Lighthouse):** production build, Pixel 7 emulation, slow 4G, 4× CPU:
+  LCP 1.43–1.49 s splash, 2.00–2.08 s home; CLS ≤ 0.036; JS 23.4 KB gz.
+
+**Exit criteria status**
+| Criterion | Status |
+|---|---|
+| Splash desktop + mobile, EN + HI; choice persisted | ✅ |
+| Homepage: header/nav, arched hero, feature strip, gallery, CTA, mobile bottom nav — EN + HI | ✅ |
+| Language switch on every screen in the Login/Sign Up slot; no login/theme (D1, D2) | ✅ |
+| Four real templates with D19 names, no "Classic" card (D6) | ✅ |
+| Resume prompt when a draft exists | ✅ |
+| Visual baselines at 1672 × 941 and 412 × 915 (EN + HI) | ✅ created — **pending owner approval** |
+| Keyboard navigation | ✅ (gallery by Tab + Enter/Space; focus moves to new screens) |
+| Lighthouse ≥ 95 performance/accessibility (mobile) | ❌ **not run** — the tool needs a one-off `npx lighthouse` download that was not permitted in this session; substitute measurements above |
+| No horizontal scroll 320–1920 px; Hindi never clipped in buttons | ✅ (24 viewport × language runs) |
+| Responsive (D21): bottom nav < 1024, top nav ≥ 1024, hero aspect, A4 cards | ✅ |
+| Owner sign-off on side-by-side screenshots vs. mockups | ⏳ pending (`phase-3-evidence/side-by-side/`) |
 
 ## Phase 4 — Details form & autosave
 **Build**

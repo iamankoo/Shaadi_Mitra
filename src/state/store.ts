@@ -131,10 +131,16 @@ function update(change: (doc: BiodataDocument) => BiodataDocument): void {
   biodata.value = { ...next, updatedAt: new Date().toISOString() };
 }
 
+/**
+ * Sets (and saves) the UI language. While the biodata is still empty, its output language
+ * follows, so a new biodata starts in the language the user browses in; once anything has
+ * been entered — or the user picks the biodata language explicitly afterwards — it is kept.
+ */
 export function setUiLanguage(lang: Lang): void {
   batch(() => {
     uiLanguage.value = lang;
     languageChosen.value = true;
+    if (!hasUserContent(biodata.peek()) && biodata.peek().outputLanguage !== lang) setOutputLanguage(lang);
   });
   savePrefs(storage, { uiLanguage: lang });
 }

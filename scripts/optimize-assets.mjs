@@ -145,6 +145,75 @@ async function buildOrnaments() {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Site icons (Phase 3): the brand mark (already derived above) on a maroon rounded tile.
+// favicon-48.png for browser tabs, apple-touch-icon.png (180 px) for home-screen shortcuts.
+// ---------------------------------------------------------------------------------------------
+async function buildIcons() {
+  const dir = path.join(OUT_IMG, 'icons');
+  await mkdir(dir, { recursive: true });
+  const mark = path.join(OUT_IMG, 'brand', 'logo-mark.webp');
+  for (const [file, size, radius] of [['favicon-48.png', 48, 10], ['apple-touch-icon.png', 180, 0]]) {
+    const inner = Math.round(size * 0.82);
+    const tile = Buffer.from(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${radius}" fill="#4f0212"/></svg>`,
+    );
+    const logo = await sharp(mark).resize({ width: inner, height: inner, fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).toBuffer();
+    await sharp(tile).composite([{ input: logo, gravity: 'center' }]).png({ compressionLevel: 9 }).toFile(path.join(dir, file));
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Falling flowers & leaves (Phase 3 addition). Source: the owner's `live-effect/` folder
+// (git-ignored, read-only, verified unchanged by SHA-256). Transparent margins are trimmed and
+// each sprite is reduced to 128 px on its longest side (shown at ≤ 44 CSS px, so sharp up to
+// ~3× density). When the folder is absent (fresh clone), the committed copies are kept.
+// Not used: drop 3 (blue anemone — off-palette), drop 6 (large monstera leaf — heavy/tropical).
+// drop 10 (long-stemmed red rose) is included at the owner's request; being tall, it is shown
+// less often and sized by height in the engine so it never dominates.
+// ---------------------------------------------------------------------------------------------
+const PETAL_SRC = path.join(ROOT, 'live-effect');
+const PETALS = [
+  { out: 'rose-red', file: 'drop 9.png' },
+  { out: 'rose-pink', file: 'drop 8.png' },
+  { out: 'cosmos-pink', file: 'drop 1.png' },
+  { out: 'daisy-pink', file: 'drop 2.png' },
+  { out: 'lily-red', file: 'drop 4.png' },
+  { out: 'rose-stem-red', file: 'drop 10.png' },
+  { out: 'leaf-green', file: 'drop 5.png' },
+  { out: 'sprig-green', file: 'drop 7.png' },
+];
+
+async function hashPetalSources() {
+  const out = {};
+  for (const p of PETALS) out[p.file] = createHash('sha256').update(await readFile(path.join(PETAL_SRC, p.file))).digest('hex');
+  return out;
+}
+
+async function buildPetals() {
+  try {
+    await stat(PETAL_SRC);
+  } catch {
+    console.log('live-effect/ not found — keeping the committed public/images/petals/ copies.');
+    return;
+  }
+  const before = await hashPetalSources();
+  const dir = path.join(OUT_IMG, 'petals');
+  await mkdir(dir, { recursive: true });
+  const sizes = [];
+  for (const p of PETALS) {
+    const trimmed = await sharp(path.join(PETAL_SRC, p.file)).trim({ threshold: 1 }).toBuffer();
+    const info = await sharp(trimmed)
+      .resize({ width: 128, height: 128, fit: 'inside', kernel: 'lanczos3' })
+      .webp({ quality: 82, alphaQuality: 90, effort: 6 })
+      .toFile(path.join(dir, `${p.out}.webp`));
+    sizes.push(`${p.out} ${info.width}x${info.height}`);
+  }
+  const after = await hashPetalSources();
+  if (JSON.stringify(before) !== JSON.stringify(after)) throw new Error('live-effect source images changed!');
+  console.log(`Petal sprites: ${sizes.join(', ')} (live-effect sources verified unchanged).`);
+}
+
+// ---------------------------------------------------------------------------------------------
 // Hero couple photo, cropped from inside the arched frame of the mobile homepage (the version
 // with the most visible photo). Phase 3 applies the arch shape in CSS.
 // ---------------------------------------------------------------------------------------------
@@ -207,7 +276,7 @@ async function buildFonts() {
 
 // ---------------------------------------------------------------------------------------------
 
-async function dirSize(dir, pattern = /\.(webp|woff2)$/) {
+async function dirSize(dir, pattern = /\.(webp|woff2|png)$/) {
   let total = 0;
   const rows = [];
   for (const entry of await readdir(dir, { withFileTypes: true, recursive: true })) {
@@ -222,6 +291,8 @@ async function dirSize(dir, pattern = /\.(webp|woff2)$/) {
 
 const before = await hashOriginals();
 await Promise.all([buildTemplates(), buildOrnaments(), buildHero(), buildFonts()]);
+await buildIcons(); // needs the logo mark from buildOrnaments()
+await buildPetals();
 const after = await hashOriginals();
 if (JSON.stringify(before) !== JSON.stringify(after)) throw new Error('Original assets changed!');
 

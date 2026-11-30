@@ -1,3 +1,16 @@
+# Phase 3 questions — open (owner review needed)
+
+| # | Question | What was done / proposed default |
+|---|---|---|
+| Q-P3-1 | **Visual baselines.** Phases.md compares against "approved baselines". | 8 baselines created (`tests/e2e/visual.spec.ts-snapshots/`, splash + home × desktop/mobile × EN/HI). Owner reviews them with `phase-3-evidence/side-by-side/` and approves, or asks for changes. |
+| Q-P3-2 | **Lighthouse ≥ 95.** Running it needs a one-off `npx lighthouse` download (not a project dependency); that action was not permitted in this session. | Owner runs `npx lighthouse http://localhost:4173/ --preset=…` once (or allows it), or accepts the substitute measurements (LCP/CLS under emulated slow 4G) until Phase 9. |
+| Q-P3-3 | **Template badge "Most Popular" (Royal Maroon).** The mockup's badge claims popularity that a new product cannot back up. | Replaced by a descriptive badge: "Floral Border" / "फूलों वाला बॉर्डर". Names (D19) unchanged. Restore the mockup wording if preferred. |
+| Q-P3-4 | **Help content.** Phase 0 Q3 makes Features/Help homepage sections; Phase 9 lists Help/FAQ content. | A short 5-question Help section was added now so the Help link is never dead; Phase 9 can extend it. |
+| Q-P3-5 | **Splash flow.** The mockups show one "Get Started" button, but the first visit must also choose a language (locked requirement 1). | "Get Started · Choose your language" above two buttons, हिन्दी and English, each of which saves the choice and continues. The browser's language is highlighted. |
+| Q-P3-6 | **Hero photo resolution.** The only couple photo is the 427 × 420 crop from the mobile mockup; it looks slightly soft on high-density screens at desktop size. | Acceptable for now; supply a higher-resolution photo (same subject, owner's rights) to replace `hero-couple.webp` without code changes. |
+
+---
+
 # Phase 2 questions — all resolved (owner review, 2026-11-30)
 
 Raised by the Phase 2 PDF validation ([phase-2-pdf-report.md](phase-2-pdf-report.md)).

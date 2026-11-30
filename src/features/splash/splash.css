@@ -1,0 +1,227 @@
+/*
+ * Splash (Phase 3). Rebuilt from the splash mockups with real elements: maroon vignette, mandala
+ * and leaf ornaments, gold corner swooshes, logo, wordmark, tagline, ring divider and the
+ * language choice. Mobile-first; ornaments scale with the viewport and never cover the content.
+ */
+.splash {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  overflow: hidden;
+  padding: var(--space-7) var(--space-4) var(--space-6);
+  padding-inline: max(var(--space-4), env(safe-area-inset-left)) max(var(--space-4), env(safe-area-inset-right));
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 42%, #6a0a18 0%, var(--color-maroon-800) 45%, var(--color-maroon-900) 100%);
+  color: var(--color-gold-100);
+  text-align: center;
+}
+
+.splash:focus {
+  outline: none;
+}
+
+/* ---------- decoration ---------- */
+.splash__decor {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.splash__mandala {
+  position: absolute;
+  width: clamp(9rem, 32vw, 21rem);
+  height: auto;
+  opacity: 0.9;
+}
+
+.splash__mandala--tr {
+  top: 0;
+  right: 0;
+}
+
+.splash__mandala--bl {
+  bottom: 0;
+  left: 0;
+  width: clamp(8rem, 28vw, 19rem);
+}
+
+.splash__leaf {
+  position: absolute;
+  width: clamp(5.5rem, 17vw, 13rem);
+  height: auto;
+}
+
+.splash__leaf--tl {
+  top: clamp(4rem, 14vh, 9rem);
+  left: clamp(0rem, 1.5vw, 1.5rem);
+  transform: rotate(-12deg);
+}
+
+.splash__leaf--br {
+  bottom: clamp(4rem, 13vh, 9rem);
+  right: clamp(0rem, 1.5vw, 1.5rem);
+  transform: scaleX(-1) rotate(-30deg);
+}
+
+.splash__swoosh {
+  position: absolute;
+  width: clamp(10rem, 30vw, 24rem);
+  height: clamp(7rem, 20vw, 17rem);
+}
+
+.splash__swoosh--tl {
+  top: 0;
+  left: 0;
+}
+
+.splash__swoosh--br {
+  right: 0;
+  bottom: 0;
+}
+
+/* ---------- content ---------- */
+.splash__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 34rem);
+}
+
+.splash__logo {
+  width: clamp(7.5rem, 30vw, 11rem);
+  height: auto;
+}
+
+.splash__title {
+  margin: var(--space-2) 0 0;
+  line-height: 1;
+}
+
+.splash__wordmark {
+  width: clamp(14rem, 66vw, 26rem);
+  height: auto;
+  filter: drop-shadow(0 0 18px rgb(243 212 168 / 0.25));
+}
+
+.splash__tagline {
+  margin: var(--space-3) 0 0;
+  font-size: clamp(1.05rem, 0.9rem + 0.9vw, 1.6rem);
+  letter-spacing: 0.06em;
+  color: #f8e7cc;
+}
+
+.splash .ring-divider {
+  margin: var(--space-4) 0;
+}
+
+.splash__subtitle {
+  margin: 0;
+  max-width: 26rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.05rem, 0.95rem + 0.6vw, 1.4rem);
+  line-height: 1.45;
+  color: #f8e7cc;
+}
+
+.splash:lang(hi) .splash__subtitle {
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-weight: 600;
+  line-height: var(--leading-devanagari);
+}
+
+.splash__choose {
+  margin: var(--space-6) 0 var(--space-3);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-gold-100);
+}
+
+.splash__choose-sub {
+  font-weight: 400;
+}
+
+.splash__choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(100%, 22rem);
+}
+
+.splash__choice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 3.25rem;
+  padding: var(--space-2) var(--space-6);
+  border: 1.5px solid var(--color-gold-300);
+  border-radius: var(--radius-pill);
+  background: rgb(0 0 0 / 0.18);
+  color: var(--color-gold-100);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.splash__choice.is-suggested {
+  border-color: transparent;
+  background: var(--gradient-gold);
+  color: var(--color-maroon-800);
+  box-shadow: var(--shadow-glow);
+}
+
+.splash__choice:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-glow);
+}
+
+.splash__note {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-sm);
+  color: rgb(248 231 204 / 0.8);
+}
+
+@media (min-width: 480px) {
+  .splash__choices {
+    flex-direction: row;
+    width: auto;
+  }
+
+  .splash__choice {
+    min-width: 11rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .splash {
+    padding-block: var(--space-6);
+  }
+
+  .splash__logo {
+    width: 11rem;
+  }
+}
+
+/* Phones: keep the leaves in the corners, clear of the text. */
+@media (max-width: 767px) {
+  .splash__leaf {
+    width: clamp(4rem, 15vw, 6rem);
+  }
+
+  .splash__leaf--tl {
+    top: 3.5rem;
+    left: -0.5rem;
+  }
+
+  .splash__leaf--br {
+    bottom: 0.25rem;
+    right: -0.5rem;
+  }
+}

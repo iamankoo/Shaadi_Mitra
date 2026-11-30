@@ -38,9 +38,16 @@
   --gradient-gold: linear-gradient(180deg, #fbe7c3 0%, var(--color-gold-100) 45%, var(--color-gold-300) 100%);
   --gradient-maroon: linear-gradient(180deg, var(--color-maroon-700) 0%, var(--color-maroon-800) 100%);
 
-  /* Typography */
-  --font-ui: 'Poppins', 'Noto Sans Devanagari', system-ui, sans-serif;
-  --font-display: 'Playfair Display', 'Noto Sans Devanagari', Georgia, serif;
+  /* Typography
+   * After the self-hosted web fonts, the platforms' own Devanagari fonts are named (Windows:
+   * Nirmala UI; Apple: Kohinoor Devanagari). They are only used for the moment before the web
+   * fonts arrive (font-display: swap): naming them avoids a slow system-wide font-fallback
+   * search for every Hindi text run on the first render (Phase 3 Lighthouse). Once the web
+   * fonts load they cover every character, so the final rendering is unchanged.
+   * --font-biodata (the A4 page) is deliberately unchanged: PDFs wait for the web fonts. */
+  --font-system-devanagari: 'Nirmala UI', 'Kohinoor Devanagari';
+  --font-ui: 'Poppins', 'Noto Sans Devanagari', var(--font-system-devanagari), system-ui, sans-serif;
+  --font-display: 'Playfair Display', 'Noto Sans Devanagari', var(--font-system-devanagari), Georgia, serif;
   --font-biodata: 'Noto Sans Devanagari', 'Poppins', sans-serif;
 
   --text-xs: 0.75rem;
@@ -90,5 +97,5 @@
 
 /* Hindi UI: Poppins' Devanagari matches the mockups' bold sans headings. */
 :root:lang(hi) {
-  --font-display: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+  --font-display: 'Poppins', 'Noto Sans Devanagari', var(--font-system-devanagari), sans-serif;
 }

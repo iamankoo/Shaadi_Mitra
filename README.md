@@ -9,9 +9,9 @@ Hindi or English PDF.
 > 🔒 **Private by design.** No login, no sign-up, no server, no database. Your details and photo
 > never leave your device — everything runs in your browser and is saved only on your device.
 
-**Status:** Phase 1 (foundation) complete. Phase 2 (PDF export methods) complete with the
-owner's review decisions applied, awaiting final approval — see
-[docs/phase-2-pdf-report.md](docs/phase-2-pdf-report.md) and [Phases.md](Phases.md).
+**Status:** Phases 1 (foundation) and 2 (PDF export methods) complete. Phase 3 (splash,
+language choice, homepage, navigation and template gallery) built, awaiting review — see
+[Phases.md](Phases.md) and [docs/phase-2-pdf-report.md](docs/phase-2-pdf-report.md).
 
 ## Features (planned)
 

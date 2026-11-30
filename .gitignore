@@ -23,3 +23,10 @@ Thumbs.db
 
 # Phase 2 evidence (generated PDFs, screenshots, timings; never committed)
 phase-2-evidence/
+
+# Phase 3 evidence (screenshots; never committed)
+phase-3-evidence/
+
+# Owner-supplied source images for the falling-flowers effect (never committed;
+# derived web copies live in public/images/petals/)
+live-effect/

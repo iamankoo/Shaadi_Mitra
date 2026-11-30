@@ -31,6 +31,10 @@ export default defineConfig({
   projects: [
     { name: 'desktop-chromium', testIgnore: /pdf\.spec\.ts/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'mobile-chromium', testIgnore: /pdf\.spec\.ts/, use: { ...devices['Pixel 7'] } },
+    // Phase 3 site behaviour in the other engines (Playwright builds; WebKit on Windows is not Safari).
+    { name: 'site-firefox', testMatch: /site\.spec\.ts/, use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 900 } } },
+    { name: 'site-webkit', testMatch: /site\.spec\.ts/, use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } } },
+    { name: 'site-iphone15-emulated', testMatch: /site\.spec\.ts/, use: { ...devices['iPhone 15'] } },
 
     { name: 'pdf-chromium', ...pdf, use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 }, ...pdf.use } },
     { name: 'pdf-firefox', ...pdf, use: { ...devices['Desktop Firefox'], viewport: { width: 1920, height: 1080 }, ...pdf.use } },

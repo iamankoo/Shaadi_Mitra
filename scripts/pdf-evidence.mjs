@@ -91,7 +91,7 @@ for (const engine of ENGINES) {
       }
       Object.assign(timings[timings.length - 1], { coldMs: runs[0], warmMs: runs.slice(1) });
       if (engine.id === 'chromium') {
-        await page.locator('.pdf-lab__scaler').screenshot({ path: path.join(OUT, 'screenshots', `preview-${lang}-${template}.png`), style: '.app-header{visibility:hidden!important}' });
+        await page.locator('.pdf-lab__scaler').screenshot({ path: path.join(OUT, 'screenshots', `preview-${lang}-${template}.png`), style: '.app-header,.bottom-nav{visibility:hidden!important}' });
       }
       await page.close();
     }

@@ -75,3 +75,10 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Devanagari headings need more room for matras and conjunct stacks than Latin ones. */
+:lang(hi) h1,
+:lang(hi) h2,
+:lang(hi) h3 {
+  line-height: 1.4;
+}

@@ -47,7 +47,10 @@ test.describe('language entry and switch (requirement 1, D1, D2)', () => {
     await chooseLanguage(page, 'English');
     const body = page.locator('body');
     await expect(body).not.toContainText(/log\s?in\s*\/|sign\s?up/i);
-    await expect(page.getByRole('button', { name: /theme|dark|light|account|profile/i })).toHaveCount(0);
+    // Precise pattern since Phase 3: the approved template names "Royal Dark Plain/Traditional"
+    // (D19) are gallery buttons, not theme controls. Any theme, dark/light-mode toggle, a bare
+    // "Dark"/"Light" control, account or profile control still fails this test.
+    await expect(page.getByRole('button', { name: /theme|dark\s*mode|light\s*mode|^\s*(dark|light)\s*$|account|profile/i })).toHaveCount(0);
   });
 });
 

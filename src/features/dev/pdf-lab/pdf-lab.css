@@ -130,3 +130,9 @@
     max-width: 210mm;
   }
 }
+
+/* Touch-sized lab buttons (formerly the Phase 1 `.screen button` placeholder rule). */
+.pdf-lab button {
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
+}

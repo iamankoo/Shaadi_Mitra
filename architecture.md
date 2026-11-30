@@ -147,9 +147,23 @@ interface Customization {
 
 ### 5.1 Entry and language
 Splash → user picks हिन्दी / English → stored in `localStorage` → Home in that language.
-Returning users skip the splash and see a "Continue your biodata?" prompt if a draft exists.
+Before a choice, the splash text is shown in the browser's language (Hindi if
+`navigator.languages` includes `hi`, else English); nothing is saved until a button is pressed.
+A deep link opened before choosing (e.g. `#/help`) continues to that page after the choice.
+Returning users skip the splash and see a "Continue your biodata?" prompt if a draft exists
+("Start a new biodata" asks for confirmation before erasing). `#/welcome` reopens the splash.
 A Hindi / English switch sits in the header on every screen, in the slot the mockups use for
 "Login / Sign Up". There is no login, account icon or light/dark toggle anywhere (D1, D2).
+While the biodata is still empty, its output language follows the UI language; after content
+is entered, or after the user picks the biodata language on the Create Biodata screen, it is kept.
+
+**Routes (Phase 3).** `#/welcome` splash · `#/` home · `#/templates`, `#/features`, `#/help`
+(homepage sections — owner decision, Phase 0 question 3 — the page scrolls to the section) ·
+`#/create` Create Biodata entry. Navigation: top bar from 1024 px, bottom tab bar below
+(Home, Biodata, Templates, Features, Help). Focus moves to the new screen on screen changes.
+The gallery's selection writes `templateId` into the one `BiodataDocument` (autosaved).
+Until Phase 4, `#/create` is an entry screen (chosen design and biodata language) that states
+the details form is not available yet — no fake form.
 
 ### 5.2 Form → preview
 Form inputs write into the document signal. The preview subscribes to the same signal, so it
@@ -279,7 +293,14 @@ Base CSS targets a 320 px phone; `min-width` media queries enhance larger screen
 with `overflow-wrap: anywhere`), every tappable control ≥ 44 × 44 px (`--touch-target`),
 images keep their aspect ratio (explicit width/height attributes, `object-fit` where boxed),
 safe-area insets respected on notched phones, typography and spacing scale with the viewport.
-Verified in every phase by `tests/e2e/responsive.spec.ts` (8 viewports × 2 languages).
+Verified in every phase by `tests/e2e/responsive.spec.ts` — since Phase 3, 12 viewports (320,
+360, 375, 390, 412, 414, 768, 1024, 1280, 1366, 1440, 1920 px) × 2 languages, also checking
+clipped text, overlapping parts, A4 template-card proportions and the navigation mode.
+
+- **Splash / homepage (Phase 3):** below 360 px the hero stacks (copy, buttons, photo); from
+  360 px the arched photo sits beside the copy with the buttons below (mobile mockup); from
+  768 px the desktop composition. Feature strip 2 × 2 below 400 px, then 4 columns. Template
+  gallery 2 columns below 600 px (readable cards), 4 from 600 px; cards keep A4 proportions.
 
 - **Desktop (≥ 1024 px):** form on the left, live A4 preview on the right (scaled to fit).
 - **Tablet / mobile:** stepper form; preview on its own tab; bottom navigation bar as in the

@@ -5,6 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="Shaadi Mitra by ARIL Labs - free Hindi and English marriage biodata maker. Your data never leaves your browser." />
     <meta name="theme-color" content="#4f0212" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/images/icons/favicon-48.png" />
+    <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png" />
+    <!--
+      Start downloads every visitor needs on the first screens in parallel with the app script
+      (Phase 3 performance): the fonts used in both languages (Poppins Latin, and Poppins
+      Devanagari 600 for the "हिन्दी" language buttons), the brand mark and wordmark shown on
+      the splash and in the header (both language versions — the language is only known once
+      the script runs), and the homepage hero photo.
+    -->
+    <link rel="preload" href="/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/poppins-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/poppins-devanagari-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/images/brand/logo-mark.webp" as="image" type="image/webp" />
+    <link rel="preload" href="/images/brand/wordmark-en.webp" as="image" type="image/webp" />
+    <link rel="preload" href="/images/brand/wordmark-hi.webp" as="image" type="image/webp" />
+    <link rel="preload" href="/images/home/hero-couple.webp" as="image" type="image/webp" />
     <title>Shaadi Mitra - Marriage Biodata Maker | ARIL Labs</title>
   </head>
   <body>

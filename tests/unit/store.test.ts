@@ -12,6 +12,7 @@ import {
   loadOutcome,
   loadPhoto,
   restoreOriginalDesign,
+  setOutputLanguage,
   setPhoto,
   setTemplate,
   setUiLanguage,
@@ -175,6 +176,27 @@ describe('store: actions', () => {
     expect(languageChosen.value).toBe(true);
     expect(strings.value.nav.home).toBe('होम');
     expect(JSON.parse(storage.data.get(PREFS_KEY)!)).toEqual({ uiLanguage: 'hi' });
+  });
+
+  it('an empty biodata follows the UI language; an explicit choice afterwards is kept (Phase 3)', () => {
+    start();
+    setUiLanguage('hi');
+    expect(biodata.value.outputLanguage).toBe('hi');
+    setOutputLanguage('en'); // chosen on the Create Biodata screen
+    vi.advanceTimersByTime(AUTOSAVE_DELAY_MS);
+    dispose?.();
+    start(); // reload: nothing resets it
+    expect(biodata.value.outputLanguage).toBe('en');
+    expect(uiLanguage.value).toBe('hi');
+  });
+
+  it('a biodata with content keeps its language when the UI language changes', () => {
+    start();
+    setUiLanguage('en');
+    updatePersonal('name', 'अदिति');
+    setUiLanguage('hi');
+    expect(biodata.value.outputLanguage).toBe('en');
+    expect(biodata.value.personal.name).toBe('अदिति'); // values never translated (D4)
   });
 
   it('restoreOriginalDesign clears customization but keeps data (D5)', () => {

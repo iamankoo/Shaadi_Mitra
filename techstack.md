@@ -25,7 +25,8 @@ Total runtime JS budget: **≤ 60 KB gz** for the app (scaffold is 5 KB gz today
 | Photo crop/zoom/pan | Pointer Events + Canvas 2D. | cropperjs (~40 KB). |
 | IndexedDB | ~40-line promise wrapper. | idb / idb-keyval. |
 | i18n | Typed key → string dictionaries (`en.ts`, `hi.ts`); missing keys fail typecheck. | i18next (~40 KB). |
-| Routing | Hash-based screen switch (4 screens). | preact-router / wouter. |
+| Routing | Hash-based screen switch; homepage sections (`#/templates`, `#/features`, `#/help`) are routes that scroll to the section, so refresh and back/forward work. | preact-router / wouter. |
+| Icons | ~20 inline SVG line icons in `src/app/Icon.tsx` (no network, no font icons). | lucide / icon fonts. |
 
 ## Fonts (self-hosted WOFF2, SIL Open Font License)
 

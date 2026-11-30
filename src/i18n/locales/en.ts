@@ -22,6 +22,7 @@ export const en = {
   splash: {
     subtitle: 'Create a Beautiful & Professional Marriage Biodata in Minutes',
     getStarted: 'Get Started',
+    changeLater: 'You can change the language any time from the top of the page.',
   },
   nav: {
     home: 'Home',
@@ -30,6 +31,7 @@ export const en = {
     templates: 'Templates',
     features: 'Features',
     help: 'Help',
+    mainLabel: 'Main navigation',
   },
   home: {
     heroEyebrow: 'Create a Beautiful',
@@ -51,10 +53,15 @@ export const en = {
     popularSubtitle: 'Choose from our handpicked designs and create your biodata',
     ctaBottom: 'Create Your Biodata Now',
     privacyNote: 'Your details never leave this device. No login, no server.',
+    heroPhotoAlt: 'A bride and groom in traditional Indian wedding attire',
+    galleryHint: 'Tap a design to choose it. You can change it later.',
+    select: 'Choose',
+    selected: 'Selected',
+    selectedTemplate: 'Selected design: {name}',
   },
   templates: {
     'template-1': { name: 'Shubh Aarambh', badge: 'Classic & Cultural' },
-    'template-2': { name: 'Royal Maroon', badge: 'Most Popular' },
+    'template-2': { name: 'Royal Maroon', badge: 'Floral Border' },
     'template-3': { name: 'Royal Dark Plain', badge: 'Modern & Simple' },
     'template-4': { name: 'Royal Dark Traditional', badge: 'Elegant' },
   },
@@ -122,13 +129,21 @@ export const en = {
   },
   editor: {
     title: 'Create your biodata',
-    placeholder: 'The biodata editor arrives in Phase 4.',
+    lead: 'Your design and language are saved on this device. Change them any time.',
+    templateHeading: 'Your design',
+    changeTemplate: 'Change design',
+    languageHeading: 'Biodata language',
+    languageHelp: 'Headings and labels on your biodata will be in this language. What you type is always kept exactly as you write it.',
+    nextHeading: 'Next: your details',
+    nextBody: 'The form for your personal and family details is not available in this version yet. When it is, it will open right here with your chosen design.',
+    savedNote: 'Nothing is uploaded — your choices stay in this browser.',
   },
   resume: {
     title: 'Continue your biodata?',
     body: 'We found a biodata you started earlier on this device.',
     continue: 'Continue',
     startNew: 'Start a new biodata',
+    cleared: 'Your saved biodata was erased from this device.',
   },
   storage: {
     restored: 'Your saved biodata has been restored.',
@@ -156,6 +171,17 @@ export const en = {
     cancel: 'Cancel',
     close: 'Close',
     dismiss: 'Dismiss',
+  },
+  help: {
+    title: 'Help',
+    subtitle: 'Quick answers before you begin',
+    items: {
+      account: { q: 'Do I need an account?', a: 'No. Shaadi Mitra works without an account or password. Just choose a design and start.' },
+      privacy: { q: 'Where are my details and photo kept?', a: 'Only in this browser on this device. Nothing is sent to any server, and you can erase it at any time.' },
+      pdf: { q: 'How do I get my biodata as a PDF?', a: '“Download PDF” saves the file with your name in one tap. “Print / Save as PDF” uses your browser’s print window and is best for selectable English text.' },
+      hindi: { q: 'Can I make my biodata in Hindi?', a: 'Yes. Choose Hindi for the biodata and its headings and labels appear in Hindi. Whatever you type stays exactly as you wrote it.' },
+      cost: { q: 'Does it cost anything?', a: 'No. Creating and downloading your biodata is free.' },
+    },
   },
   footer: {
     madeBy: 'Made with care by ARIL Labs',

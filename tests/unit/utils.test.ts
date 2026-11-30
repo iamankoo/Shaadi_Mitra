@@ -137,7 +137,11 @@ describe('router', () => {
     ['#/', 'home'],
     ['#/welcome', 'splash'],
     ['#/create', 'editor'],
+    ['#/templates', 'templates'],
+    ['#/features', 'features'],
+    ['#/help', 'help'],
     ['#/unknown', 'home'],
+    ['#/dev/pdf-lab', 'home'],
   ])('%j → %s', (hash, routeName) => {
     expect(parseHash(hash, false)).toBe(routeName);
   });
