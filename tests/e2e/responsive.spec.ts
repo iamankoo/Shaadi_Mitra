@@ -29,6 +29,8 @@ const SCREENS = [
   { name: 'splash', hash: '#/welcome', selector: '[data-screen="splash"]', chooseLanguage: false },
   { name: 'home', hash: '#/', selector: '[data-screen="home"]', chooseLanguage: true },
   { name: 'editor', hash: '#/create', selector: '[data-screen="editor"]', chooseLanguage: true },
+  // Phase 2: export controls (Download PDF / Print / Save as PDF) and the scaled A4 preview.
+  { name: 'pdf-lab', hash: '#/dev/pdf-lab', selector: '[data-screen="dev-pdf-lab"]', chooseLanguage: true },
 ] as const;
 
 interface LayoutReport {

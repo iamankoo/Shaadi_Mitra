@@ -1,0 +1,183 @@
+/*
+ * Phase 2 spike A4 page. Absolute units only (mm / pt), so layout is identical at every
+ * viewport and in print. Safe areas were measured on the derived template images.
+ */
+.bp {
+  position: relative;
+  box-sizing: border-box;
+  width: 210mm;
+  height: 297mm;
+  overflow: hidden;
+  background: #ffffff;
+  color: #2a1410;
+  font-family: 'Noto Sans Devanagari', 'Poppins', sans-serif;
+  font-size: 11pt;
+  line-height: 1.5;
+  text-align: left;
+  overflow-wrap: anywhere;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.bp *,
+.bp *::before,
+.bp *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* The page never takes app-chrome typography (global h1/h2 display font that follows the UI
+   language, `.screen h1` sizes, …): the biodata must look identical in the preview, the
+   off-screen export stage and print, whatever the UI language. Hence `.bp .x` selectors
+   (specificity 0,2,0) with every text property set explicitly. */
+
+.bp--en {
+  font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+}
+
+.bp--hi {
+  line-height: 1.6;
+}
+
+/* Template artwork as an <img>, not a CSS background: it then prints even when the user has
+   "Background graphics" switched off, and both rasterizers draw it the same way. */
+.bp__bg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 210mm;
+  height: 297mm;
+  display: block;
+}
+
+.bp__content {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 5mm;
+}
+
+.bp--template-1 .bp__content {
+  left: 26mm;
+  right: 26mm;
+  top: 50mm;
+  bottom: 28mm;
+}
+
+.bp--template-3 .bp__content {
+  left: 24mm;
+  right: 24mm;
+  top: 24mm;
+  bottom: 24mm;
+}
+
+.bp .bp__title {
+  font-family: 'Playfair Display', 'Noto Sans Devanagari', serif;
+  font-size: 26pt;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1.25;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+
+.bp.bp--hi .bp__title {
+  font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+  letter-spacing: 0;
+}
+
+.bp__intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 6mm;
+}
+
+.bp__intro > .bp__section {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.bp__photo-frame {
+  flex: 0 0 auto;
+  width: 38mm;
+  height: 48mm;
+  margin-top: 12mm;
+  border: 0.6mm solid #b27a2e;
+  border-radius: 2mm;
+  overflow: hidden;
+  background: #f3e6d4;
+}
+
+.bp__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bp .bp__heading {
+  font-family: inherit;
+  font-size: 13.5pt;
+  font-weight: 600;
+  font-style: normal;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.bp__rule {
+  height: 0.4mm;
+  width: 30mm;
+  margin: 1mm 0 2mm;
+  background: #b27a2e;
+}
+
+.bp__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6mm;
+}
+
+.bp__row {
+  display: grid;
+  grid-template-columns: 44mm 1fr;
+}
+
+.bp__label {
+  font-weight: 500;
+}
+
+.bp__value {
+  display: grid;
+  grid-template-columns: 4mm 1fr;
+}
+
+/* Template colours */
+.bp--template-1 .bp__title,
+.bp--template-1 .bp__heading {
+  color: #6f0616;
+}
+.bp--template-1 .bp__label {
+  color: #822e21;
+}
+.bp--template-1 .bp__value {
+  color: #2a1410;
+}
+
+.bp--template-3 {
+  background: #00071b;
+}
+.bp--template-3 .bp__title,
+.bp--template-3 .bp__heading,
+.bp--template-3 .bp__label {
+  color: #d6933c;
+}
+.bp--template-3 .bp__value {
+  color: #f6ead7;
+}
+.bp--template-3 .bp__rule {
+  background: #d6933c;
+}
+.bp--template-3 .bp__photo-frame {
+  border-color: #d6933c;
+}

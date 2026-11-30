@@ -20,6 +20,17 @@ function DevSpecimen() {
   return Comp ? <Comp /> : null;
 }
 
+/** Phase 2 PDF lab: dev server and `npm run build:lab` only (`__PDF_LAB__` is false otherwise). */
+function DevPdfLab() {
+  const [Comp, setComp] = useState<ComponentType | null>(null);
+  useEffect(() => {
+    if (__PDF_LAB__) {
+      void import('../features/dev/pdf-lab/PdfLab').then((m) => setComp(() => m.PdfLab));
+    }
+  }, []);
+  return Comp ? <Comp /> : null;
+}
+
 export function App() {
   // Keep <html lang> and the tab title in sync with the UI language.
   const lang = uiLanguage.value;
@@ -30,7 +41,9 @@ export function App() {
   }, [lang, title]);
 
   // First visit: the language must be chosen before anything else (locked requirement 1).
-  const current = route.value === 'splash' || !languageChosen.value ? 'splash' : route.value;
+  // Dev-only tools (specimen, PDF lab) open directly so automated runs need no saved state.
+  const gate = !languageChosen.value && !route.value.startsWith('dev-');
+  const current = route.value === 'splash' || gate ? 'splash' : route.value;
 
   return (
     <>
@@ -40,6 +53,7 @@ export function App() {
       {current === 'home' && <HomeScreen />}
       {current === 'editor' && <EditorScreen />}
       {current === 'dev-specimen' && import.meta.env.DEV && <DevSpecimen />}
+      {current === 'dev-pdf-lab' && __PDF_LAB__ && <DevPdfLab />}
     </>
   );
 }

@@ -4,19 +4,21 @@
  */
 import { signal } from '@preact/signals';
 
-export type Route = 'splash' | 'home' | 'editor' | 'dev-specimen';
+export type Route = 'splash' | 'home' | 'editor' | 'dev-specimen' | 'dev-pdf-lab';
 
 const PATHS: Record<Route, string> = {
   splash: '#/welcome',
   home: '#/',
   editor: '#/create',
   'dev-specimen': '#/dev/specimen',
+  'dev-pdf-lab': '#/dev/pdf-lab',
 };
 
+/** `devMode` enables the dev-only routes (`dev-*`); otherwise they fall back to home. */
 export function parseHash(hash: string, devMode: boolean): Route {
   const h = hash === '' || hash === '#' ? '#/' : hash;
   for (const [route, path] of Object.entries(PATHS) as [Route, string][]) {
-    if (h === path) return route === 'dev-specimen' && !devMode ? 'home' : route;
+    if (h === path) return route.startsWith('dev-') && !devMode ? 'home' : route;
   }
   return 'home';
 }

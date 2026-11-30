@@ -17,6 +17,9 @@ const SRC = path.join(ROOT, 'assets');
 const OUT_IMG = path.join(ROOT, 'public', 'images');
 const OUT_FONTS = path.join(ROOT, 'public', 'fonts');
 const IMAGE_BUDGET_BYTES = 3 * 1024 * 1024;
+/** JPEG print copies (`*-print.jpg`) load only when printing; budgeted separately. */
+const PRINT_BUDGET_BYTES = 3 * 1024 * 1024;
+const PRINT_JPEG = { quality: 90, mozjpeg: true, chromaSubsampling: '4:4:4' };
 
 // A4 at 300 DPI.
 const A4_PX = { width: 2480, height: 3508 };
@@ -54,6 +57,10 @@ async function buildTemplates() {
       .extract({ left, top: 0, width: A4_PX.width, height: A4_PX.height })
       .sharpen({ sigma: 0.8, m1: 0.5, m2: 1.5 });
     await print.clone().webp({ quality: 86, effort: 6 }).toFile(path.join(dir, `${t.id}.webp`));
+    // Print copy (Phase 2): browsers embed JPEG in "Save as PDF" output unchanged but re-encode
+    // WebP losslessly (2.3 MB per page). q90 without chroma subsampling keeps the thin gold and
+    // maroon lines crisp: 49–51 dB PSNR vs the lossless master (WebP q86: 44.5–48 dB).
+    await print.clone().jpeg(PRINT_JPEG).toFile(path.join(dir, `${t.id}-print.jpg`));
     await sharp(src(t.file))
       .resize({ width: 480, kernel: 'lanczos3' })
       .webp({ quality: 82, effort: 6 })
@@ -144,10 +151,10 @@ async function buildOrnaments() {
 async function buildHero() {
   const dir = path.join(OUT_IMG, 'home');
   await mkdir(dir, { recursive: true });
-  await sharp(src('main page mobile.png'))
-    .extract({ left: 470, top: 160, width: 427, height: 420 })
-    .webp({ quality: 84, effort: 6 })
-    .toFile(path.join(dir, 'hero-couple.webp'));
+  const crop = sharp(src('main page mobile.png')).extract({ left: 470, top: 160, width: 427, height: 420 });
+  await crop.clone().webp({ quality: 84, effort: 6 }).toFile(path.join(dir, 'hero-couple.webp'));
+  // Print copy, used by the Phase 2 PDF lab as its sample photo.
+  await crop.clone().jpeg(PRINT_JPEG).toFile(path.join(dir, 'hero-couple-print.jpg'));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -200,11 +207,11 @@ async function buildFonts() {
 
 // ---------------------------------------------------------------------------------------------
 
-async function dirSize(dir) {
+async function dirSize(dir, pattern = /\.(webp|woff2)$/) {
   let total = 0;
   const rows = [];
   for (const entry of await readdir(dir, { withFileTypes: true, recursive: true })) {
-    if (!entry.isFile() || !/\.(webp|woff2)$/.test(entry.name)) continue;
+    if (!entry.isFile() || !pattern.test(entry.name)) continue;
     const p = path.join(entry.parentPath, entry.name);
     const { size } = await stat(p);
     total += size;
@@ -221,11 +228,13 @@ if (JSON.stringify(before) !== JSON.stringify(after)) throw new Error('Original 
 const kb = (n) => `${(n / 1024).toFixed(0).padStart(6)} KB`;
 const images = await dirSize(OUT_IMG);
 const fonts = await dirSize(OUT_FONTS);
-for (const [p, s] of [...images.rows, ...fonts.rows]) console.log(`${kb(s)}  ${p}`);
+const printCopies = await dirSize(OUT_IMG, /-print\.jpg$/);
+for (const [p, s] of [...images.rows, ...printCopies.rows, ...fonts.rows]) console.log(`${kb(s)}  ${p}`);
 console.log(`${kb(images.total)}  images total (budget ${kb(IMAGE_BUDGET_BYTES).trim()})`);
+console.log(`${kb(printCopies.total)}  print JPEG copies, loaded only when printing (budget ${kb(PRINT_BUDGET_BYTES).trim()})`);
 console.log(`${kb(fonts.total)}  fonts total`);
 console.log(`Originals unchanged: ${Object.keys(after).length} files verified by SHA-256.`);
-if (images.total > IMAGE_BUDGET_BYTES) {
+if (images.total > IMAGE_BUDGET_BYTES || printCopies.total > PRINT_BUDGET_BYTES) {
   console.error('Image budget exceeded.');
   process.exit(1);
 }

@@ -138,6 +138,18 @@ export const en = {
     quota: 'This device is out of storage space, so recent changes could not be saved.',
     photoUnavailable: 'Your photo could not be saved on this device.',
   },
+  /** PDF export controls (D20). The print option never promises a file name. */
+  export: {
+    download: 'Download PDF',
+    downloadHint: 'Saves {filename}',
+    print: 'Print / Save as PDF',
+    // Owner-approved wording (Phase 2 review): no searchable-Hindi or filename promise.
+    printHint: 'Best for selectable English text. Hindi text selection and copying may vary depending on your PDF viewer.',
+    generating: 'Preparing your PDF…',
+    done: 'PDF saved.',
+    failed: 'The PDF could not be created. Please try again.',
+    retry: 'Try again',
+  },
   common: {
     startOver: 'Start over',
     confirmStartOver: 'Erase your biodata and photo from this device and start again?',

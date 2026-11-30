@@ -11,11 +11,15 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:lab": "tsc --noEmit && vite build --mode lab",
     "preview": "vite preview",
+    "preview:lab": "vite preview --outDir dist-lab",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:pdf": "playwright test --project=pdf-*",
+    "pdf:evidence": "node scripts/pdf-evidence.mjs",
     "assets": "node scripts/optimize-assets.mjs",
     "deploy": "npm run build && wrangler deploy"
   },

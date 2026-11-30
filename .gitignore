@@ -1,6 +1,7 @@
 # Dependencies & build output
 node_modules/
 dist/
+dist-lab/
 .wrangler/
 coverage/
 playwright-report/
@@ -19,3 +20,6 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
+
+# Phase 2 evidence (generated PDFs, screenshots, timings; never committed)
+phase-2-evidence/

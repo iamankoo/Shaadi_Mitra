@@ -19,8 +19,9 @@ Total runtime JS budget: **≤ 60 KB gz** for the app (scaffold is 5 KB gz today
 |---|---|---|
 | Primary "Download PDF" (exact filename) | Minimal PDF writer: A4 page + embedded JPEG (`DCTDecode`), saved as `<username>_BIO-DATA_ARIL-Labs.pdf` via Blob download. | jsPDF (~300 KB), pdf-lib (~200 KB) — neither shapes Devanagari text. |
 | Secondary "Print / Save as PDF" | Browser-native printing with an A4 print stylesheet — vector output, selectable/searchable text where Hindi rendering is verified reliable (Phase 2). Filename only suggested via the page title, never promised. Zero code dependencies. | Same as above. |
-| Rasterize page (image path) | SVG `foreignObject` snapshot, or Canvas 2D renderer. | html2canvas (large, weak Indic support). `html-to-image` (1.11.13, ~12 KB) kept in reserve if the in-house snapshot proves unreliable. |
-| Hindi text shaping for a vector PDF | **Not planned.** HarfBuzz WebAssembly (~0.5 MB) would be the only route to searchable text inside the primary exact-filename download; added only with owner approval. | — |
+| Rasterize page (image path) | **Canvas 2D renderer** (chosen in Phase 2): draws the live layout's boxes, images and text with `fillText`, so the browser's own shaper handles Devanagari. The SVG `foreignObject` snapshot was measured and removed (D23: web-font text missing in Chromium, wrong scale in WebKit). | html2canvas (large, weak Indic support); `html-to-image` (a `foreignObject` approach — same failures). |
+| Hindi text shaping for a vector PDF | **Not recommended** after Phase 2: a HarfBuzz-shaped vector PDF (~0.5 MB WebAssembly) would need `/ActualText` for Hindi just like Chrome's print output, which pdf.js ignores. Instead, Phase 8 prototypes an in-house invisible text layer on the image PDF (D24, approved for prototyping only). | HarfBuzz (WASM) |
+| PDF checks in tests | In-house inspector `tests/e2e/helpers/pdf.ts` (pages, fonts, embedding, images, text with and without `/ActualText`) + Firefox's built-in pdf.js as an independent viewer. | pdf.js / pdf-lib as dev dependencies |
 | Photo crop/zoom/pan | Pointer Events + Canvas 2D. | cropperjs (~40 KB). |
 | IndexedDB | ~40-line promise wrapper. | idb / idb-keyval. |
 | i18n | Typed key → string dictionaries (`en.ts`, `hi.ts`); missing keys fail typecheck. | i18next (~40 KB). |
@@ -46,12 +47,13 @@ runtime CDN calls (privacy + CSP). They must be loaded before PDF rendering
 |---|---|---|
 | Vite | 8.4.0 | Dev server, production bundling, hashed asset names. |
 | Vitest | 5.1.2 | Unit tests (schema, migrations, filename, age/height utils, PDF writer bytes, i18n completeness). |
-| Playwright | 1.65.1 | E2E on Chromium, WebKit, Firefox + mobile emulation; PDF download checks; visual regression of the A4 page. |
+| Playwright | 1.65.1 | E2E on Chromium, WebKit, Firefox + mobile emulation (and installed Chrome/Edge with `PDF_CHANNELS=1`); PDF download and print-to-PDF checks against the production-minified lab build; visual regression of the A4 page. No dependency was added in Phase 2. |
 | Wrangler | 4.169.1 | Local preview of the Cloudflare build and deployment. |
 | Node.js | ≥ 22 (dev machine: 24.14.0) | Build tooling only. |
 
 Dev-only additions in Phase 1: **sharp** 0.35.6 (image derivation in
-`scripts/optimize-assets.mjs`; writes to `public/images/`, never touches `assets/`),
+`scripts/optimize-assets.mjs`; writes to `public/images/`, never touches `assets/`; since Phase 2 it
+also writes JPEG print copies `*-print.jpg`, D25),
 **fake-indexeddb** 6.2.8 (IndexedDB in unit tests), **@fontsource/noto-sans-devanagari**,
 **@fontsource/poppins**, **@fontsource/playfair-display** 5.3.0 (font source files).
 

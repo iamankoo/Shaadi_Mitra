@@ -9,8 +9,9 @@ Hindi or English PDF.
 > 🔒 **Private by design.** No login, no sign-up, no server, no database. Your details and photo
 > never leave your device — everything runs in your browser and is saved only on your device.
 
-**Status:** Phase 1 (foundation: design tokens, fonts, assets, Hindi/English text, storage)
-complete. Next: Phase 2 (PDF export methods). See [Phases.md](Phases.md).
+**Status:** Phase 1 (foundation) complete. Phase 2 (PDF export methods) complete with the
+owner's review decisions applied, awaiting final approval — see
+[docs/phase-2-pdf-report.md](docs/phase-2-pdf-report.md) and [Phases.md](Phases.md).
 
 ## Features (planned)
 
@@ -25,8 +26,9 @@ complete. Next: Phase 2 (PDF export methods). See [Phases.md](Phases.md).
   template switching, and one-click restore of the original design
 - Photo upload with crop, zoom, resize and reposition
 - Hindi and English PDFs: **Download PDF** saves `<Name>_BIO-DATA_ARIL-Labs.pdf` in one tap;
-  **Print / Save as PDF** uses your browser's print dialog for selectable, searchable text
-  where supported (you choose the file name there)
+  **Print / Save as PDF** uses your browser's print dialog — best for selectable English text;
+  Hindi text selection and copying may vary depending on your PDF viewer (you choose the file
+  name there)
 - Automatic saving on your device; unfinished work is restored when you come back
 - Fully responsive: works on every screen from 320px phones to large desktop monitors
 
@@ -55,7 +57,10 @@ npm run dev          # http://localhost:5173
 | `npm run typecheck` | TypeScript checks only |
 | `npm test` | Unit tests (Vitest) |
 | `npm run test:e2e` | End-to-end tests (Playwright; run `npx playwright install` once) |
-| `npm run assets` | Regenerate optimized images from `assets/` (from Phase 1) |
+| `npm run test:pdf` | PDF export tests only (all engines; add `PDF_CHANNELS=1` for installed Chrome/Edge) |
+| `npm run build:lab` / `npm run preview:lab` | Build / serve the production build plus the dev-only PDF lab (`#/dev/pdf-lab`) |
+| `npm run pdf:evidence` | Regenerate PDF samples, screenshots and timings into `phase-2-evidence/` (needs `preview:lab` on port 5299) |
+| `npm run assets` | Regenerate optimized images (WebP for screen, JPEG print copies) from `assets/` — originals are never modified |
 | `npm run deploy` | Build and deploy to Cloudflare (needs `npx wrangler login` once) |
 
 ## Project structure
@@ -65,7 +70,7 @@ assets/        Original design files (source material — never edited)
 public/        Static files served as-is (_headers, optimized images, fonts)
 src/           Application source (app, i18n, state, storage, features, templates, styles)
 tests/         unit/ (Vitest) and e2e/ (Playwright)
-scripts/       Build helpers (asset optimization)
+scripts/       Dev helpers (asset optimization, Phase 2 PDF evidence)
 ```
 
 ## Deployment (Cloudflare Free plan)

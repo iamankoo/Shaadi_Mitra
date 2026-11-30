@@ -133,6 +133,39 @@ Chrome Android, Safari iOS)
 per-browser availability/labelling of the Print option recorded in `architecture.md`; owner
 approves.
 
+**Results (2026-11-30; owner review decisions D22–D26 applied; awaiting final approval — not
+committed).** Full report: [docs/phase-2-pdf-report.md](docs/phase-2-pdf-report.md); summary in
+`architecture.md` §5.5.
+- **Decision:** primary "Download PDF" = Canvas 2D renderer → JPEG → in-house writer, exact
+  filename; secondary "Print / Save as PDF" with the D22 description (selectable English; Hindi
+  may vary by viewer). `foreignObject` renderer removed (D23). No dependency added.
+- **Download PDF:** exact filename, one A4 page, 2480 × 3508 JPEG, 0.74–1.28 MB, pixel-matching the
+  preview in Chromium, real Chrome 158, real Edge 158, Firefox 159 and WebKit, plus Pixel 7 and
+  iPhone 15 *emulation*; byte-identical at 320 px and 1920 px. Serial: 0.14–0.55 s desktop
+  (very first export after Chrome start 2.5 s); 0.93–1.21 s on an emulated mid-range phone.
+- **Print / Save as PDF** (Chromium, Chrome, Edge): one A4 page, all fonts embedded, artwork
+  printed with background graphics off, JPEG print copies embedded unchanged (D25) →
+  **649–746 KB** (was 2.5–2.8 MB), 0.08–0.27 s. English extracts everywhere; Hindi only in
+  viewers reading `/ActualText` (broken in pdf.js / Firefox's viewer).
+- **JPEG print copies (D25):** q90 4:4:4, 450–623 KB per template, 49.1–51.4 dB PSNR vs the
+  lossless master (screen WebP 44.5–48.2 dB); originals and WebP unchanged.
+- Tests: 125 unit; full e2e 113 passed / 36 skipped by design (PDF matrix on the production lab
+  build with production CSP; responsive matrix includes the export controls).
+
+**Exit criteria status**
+| Criterion | Status |
+|---|---|
+| Build both methods on one hard-coded biodata, EN + HI, templates 1 and 3 | ✅ |
+| Shared filename module; exact download filename | ✅ (`utils/filename.ts`; verified in 7 environments) |
+| Unit: PDF writer structure, exact A4 size, filename | ✅ |
+| E2E: download filename + one A4 page; print one A4 page + Hindi text matches input | ✅ (Hindi via `/ActualText`; glyph-only extraction fails — documented, D22 wording) |
+| Measure fidelity / text / flow / cost per browser | ✅ for all available environments (report §3) |
+| Real-device runs; Safari; paper prints | ➡️ **deferred to Phase 8 by owner decision D26** (release-validation requirements) |
+| Responsive (D21): export controls at every viewport, viewport-independent PDFs | ✅ |
+| Comparison table + Print labelling in `architecture.md` | ✅ |
+| `typecheck`, `test`, `build` green; originals unchanged; no new dependencies | ✅ |
+| Owner approval | ⏳ pending |
+
 ## Phase 3 — Splash, language selection & homepage
 **Build**
 - Splash (desktop + mobile, EN + HI) faithful to the mockups; language choice persisted.
@@ -250,10 +283,14 @@ Both options from D20, for all 4 templates and both languages:
 - **Primary "Download PDF"** (image-based): one tap, saves
   `<username>_BIO-DATA_ARIL-Labs.pdf` exactly. Buttons "Download English PDF" and
   "हिंदी PDF डाउनलोड करें".
-- **Secondary "Print / Save as PDF"** (browser-native, vector): offered and labelled per the
-  Phase 2 per-browser results; described as selectable/searchable only where Hindi extraction was
-  verified reliable. The UI says the file name is chosen in the browser's dialog — no exact
-  filename is promised.
+- **Secondary "Print / Save as PDF"** (browser-native, vector), label and description per D22:
+  "Best for selectable English text. Hindi text selection and copying may vary depending on
+  your PDF viewer." No filename and no searchable-Hindi promise. Uses the JPEG print copies (D25).
+- **Invisible text layer prototype (D24):** add selectable/searchable Hindi + English text to the
+  image-based download without changing its appearance. Tests: text coordinates vs the visible
+  lines, reading order, conjuncts, matras (incl. ि), reph and nukta, in pdf.js, PDFium and an
+  ActualText-aware extractor. Not shipped or advertised until it passes.
+- Remove the dev-only PDF lab once the production export replaces it.
 - The Hindi PDF translates labels/headings only; user-entered values are reproduced exactly as
   typed (D4) on both options.
 - Progress state, failure message with retry; low-memory DPI fallback for the download path.
@@ -267,8 +304,12 @@ Both options from D20, for all 4 templates and both languages:
 - Values check: for each language, every user-entered value appears unchanged (text extraction
   on the print path; visual check on the download path).
 - Pixel comparison of PDF page render vs. preview screenshot (tolerance threshold).
-- Real devices: Chrome Android, Safari iOS (download lands in Files/Downloads), desktop
-  Chrome/Edge/Firefox/Safari. Physical print test of all 8 combinations.
+- **Release validation (D26, outstanding from Phase 2):** real Android (Chrome), real iPhone
+  (Safari), real Safari on macOS — download location and exact name, Hindi rendering, print sheet /
+  dialog flow, timing and memory on a mid-range phone; Firefox native printing; Chrome/Edge viewer
+  copy-paste of Hindi; physical A4 prints of all 8 combinations. Testing uses isolated browser
+  profiles and programmatic PDF inspection only — never global keyboard injection or personal
+  browser sessions.
 
 - Responsive (D21): both PDF buttons reachable and ≥ 44 px at every viewport; the PDF output
   is identical whichever device/viewport generated it.

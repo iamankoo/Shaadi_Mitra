@@ -1,0 +1,47 @@
+/*
+ * Print stylesheet for method P: exactly one A4 page, no margins, only the print host
+ * (a clone of the biodata page made by print.ts), backgrounds and colours printed as designed.
+ */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+#print-host {
+  display: none;
+}
+
+@media print {
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+
+  body > :not(#print-host) {
+    display: none !important;
+  }
+
+  #print-host {
+    display: block !important;
+    width: 210mm;
+    height: 297mm;
+    overflow: hidden;
+  }
+
+  #print-host > * {
+    transform: none !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+
+  /* Dark template backgrounds must print even though browsers drop them by default. */
+  #print-host,
+  #print-host * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

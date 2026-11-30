@@ -1,3 +1,17 @@
+# Phase 2 questions — all resolved (owner review, 2026-11-30)
+
+Raised by the Phase 2 PDF validation ([phase-2-pdf-report.md](phase-2-pdf-report.md)).
+
+| # | Question | Owner decision |
+|---|---|---|
+| D22 (Q-P2-1) | Print option wording — Hindi copy/search depends on the PDF viewer. | Keep the label **"Print / Save as PDF"**. Description: *"Best for selectable English text. Hindi text selection and copying may vary depending on your PDF viewer."* Never promise searchable Hindi. ✅ applied (Hindi UI: equivalent translation). |
+| D23 (Q-P2-2) | Renderer. | Remove the failed `foreignObject` implementation; Canvas 2D is the primary image renderer. ✅ applied. |
+| D24 (Q-P2-3) | Searchable primary download (invisible text layer). | **Approved for Phase 8 prototyping.** Visual appearance must not change; Hindi + English must be searchable and selectable; test coordinates, reading order, conjuncts, matras, reph and nukta. Not promised until it passes. |
+| D25 (Q-P2-4) | JPEG print copies. | Approved: high-quality JPEG copies for the print pipeline; all original PNG and WebP assets preserved; sizes and quality compared. ✅ applied (q90, 4:4:4; report §5). |
+| D26 (Q-P2-5) | Untested environments. | Deferred to Phase 8 as release-validation requirements: real Android, real iPhone, real Safari, physical A4 printing (report §8). **Safety rule:** never use global keyboard injection or personal browser sessions for PDF testing — isolated browser profiles and programmatic PDF inspection only. |
+
+---
+
 # Phase 0 questions — all resolved
 
 Phase 0 audit questions and the owner's decisions. **All questions are closed.** Items that the
