@@ -91,7 +91,7 @@ Alternatively, connect this GitHub repository in the Cloudflare dashboard with b
 ## Testing release (Phase 4)
 
 The testing build is the same static `dist/` described above. After deploying (`npm run deploy`),
-Cloudflare prints the URL (`https://shaadi-mitra.<your-subdomain>.workers.dev` for the configured
+Cloudflare prints the URL (`https://shaadimitra.<your-subdomain>.workers.dev` for the configured
 Workers Static Assets project); open that URL — it is also the origin that holds your drafts.
 
 What to try on a real **Android (Chrome)** and **iPhone (Safari)**:

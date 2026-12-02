@@ -190,7 +190,7 @@ runs above do not retroactively close it (see §5).
 
 ## 11. Deployment (testing release) — status
 
-Configuration found: Cloudflare **Workers Static Assets** (`wrangler.jsonc`, project name `shaadi-mitra`,
+Configuration found: Cloudflare **Workers Static Assets** (`wrangler.jsonc`, project name `shaadimitra` (renamed from `shaadi-mitra` at the owner's request so the URL reads ShaadiMitra; Cloudflare hostnames are lowercase),
 `dist/`, SPA fallback), no Worker script, no bindings, no secrets; `public/_headers` carries the CSP and
 security headers. `npm run deploy` = `npm run build && wrangler deploy`. Cloudflare Pages is not configured.
 
