@@ -89,7 +89,7 @@ test.describe('falling flowers', () => {
     const low = await expectScreen('low');
     expect(low.max).toBeLessThan(medium.max);
     // Language switch: same single layer and loop.
-    await page.getByRole('group', { name: 'भाषा' }).getByRole('button', { name: 'English' }).click();
+    await page.getByRole('group', { name: 'भाषा', exact: true }).getByRole('button', { name: 'English' }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en-IN');
     await expectScreen('low');
     // After settling, the count respects the screen's limit.

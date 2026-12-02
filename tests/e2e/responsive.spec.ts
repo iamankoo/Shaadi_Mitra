@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { createEmptyDocument } from '../../src/state/schema';
 
 /**
  * Responsive requirement (owner decision D21): every screen must work from 320px phones to
@@ -31,12 +32,39 @@ const LANGS = [
   { code: 'hi', label: 'हिन्दी' },
 ] as const;
 
+/** A complete, valid biodata (realistic long Hindi values) used to reach form step 2. */
+function seedDocument(withFamily: boolean) {
+  const d = createEmptyDocument('en');
+  d.personal = {
+    ...d.personal,
+    name: 'प्रियंका क्षत्रिय सिंह राठौड़',
+    gender: 'female',
+    dateOfBirth: '1997-03-14',
+    religion: 'हिन्दू',
+    height: { feet: 5, inches: 4 },
+    complexion: 'गेहुँआ सांवला',
+    education: 'एम.बी.ए. (वित्त), दिल्ली विश्वविद्यालय',
+    occupation: 'सीनियर मैनेजर',
+    contactNumber: '+91 98765 43210',
+  };
+  if (withFamily) {
+    d.family = { ...d.family, fatherName: 'श्री रामेश्वर प्रसाद सिंह राठौड़', motherName: 'श्रीमती सुनीता देवी', sisters: '1', brothers: '0', address: 'मकान नं. 12, गांधी नगर, जयपुर, राजस्थान - 302015' };
+  }
+  return d;
+}
+
 const SCREENS = [
   { name: 'splash', hash: '#/welcome', selector: '[data-screen="splash"]', chooseLanguage: false },
   { name: 'home', hash: '#/', selector: '[data-screen="home"]', chooseLanguage: true },
   // Phase 3: the gallery section reached from the navigation.
   { name: 'templates', hash: '#/templates', selector: '[data-screen="home"]', chooseLanguage: true },
   { name: 'editor', hash: '#/create', selector: '[data-screen="editor"]', chooseLanguage: true },
+  // Phase 4: the two form steps, empty and with every validation message showing.
+  { name: 'form-personal', hash: '#/create', selector: '[data-screen="editor"][data-step="1"]', chooseLanguage: true, form: true },
+  { name: 'form-personal-errors', hash: '#/create', selector: '[data-screen="editor"][data-step="1"]', chooseLanguage: true, form: true, submit: true },
+  { name: 'form-family', hash: '#/create/family', selector: '[data-screen="editor"][data-step="2"]', chooseLanguage: true, form: true, seed: 'personal' },
+  { name: 'form-family-errors', hash: '#/create/family', selector: '[data-screen="editor"][data-step="2"]', chooseLanguage: true, form: true, seed: 'personal', submit: true },
+  { name: 'form-family-filled', hash: '#/create/family', selector: '[data-screen="editor"][data-step="2"]', chooseLanguage: true, form: true, seed: 'family' },
   // Phase 2: export controls (Download PDF / Print / Save as PDF) and the scaled A4 preview.
   { name: 'pdf-lab', hash: '#/dev/pdf-lab', selector: '[data-screen="dev-pdf-lab"]', chooseLanguage: true },
 ] as const;
@@ -116,7 +144,7 @@ async function inspectLayout(page: Page): Promise<LayoutReport> {
 
     // Text inside controls and headings must not be cut off (Hindi in buttons especially).
     const clipped: string[] = [];
-    for (const el of document.querySelectorAll('button, .btn, nav a, .lang-switch__option, h1, h2, .template-card__name, .template-card__badge, .features__text, summary')) {
+    for (const el of document.querySelectorAll('button, .btn, nav a, .lang-switch__option, h1, h2, .template-card__name, .template-card__badge, .features__text, summary, .field__label, .field__hint, .field__error, .choice, .progress__step, .save-status')) {
       if (!visible(el)) continue;
       // Glyph ascenders/descenders may exceed a tight line box by a pixel or two without being
       // cut; vertical overflow counts when the element clips it or when a whole line spills out.
@@ -173,9 +201,22 @@ test.describe('responsive layout (D21)', () => {
             // Splash is pre-choice; view it with Hindi document language set by a prior choice.
             await page.evaluate(() => localStorage.setItem('shaadi-mitra:prefs', JSON.stringify({ uiLanguage: 'hi' })));
           }
+          if ('seed' in screen) {
+            // Let the autosave of the language choice finish first, or its pagehide flush would
+            // overwrite the seeded draft during the reload below.
+            await page.waitForTimeout(600);
+            await page.evaluate((doc) => localStorage.setItem('shaadi-mitra:document', JSON.stringify(doc)), seedDocument(screen.seed === 'family'));
+            // Reload so the app reads the seeded draft; opening #/create/family from a page that
+            // still holds the empty draft would (correctly) send the user back to step 1.
+            await page.reload();
+          }
           await page.goto(`/${screen.hash}`);
           await page.reload(); // a hash change alone does not re-read saved preferences
           await expect(page.locator(screen.selector)).toBeVisible();
+          if ('submit' in screen) {
+            await page.locator('[data-screen="editor"] form button[type="submit"]').click();
+            await expect(page.locator('.field__error:not([hidden])').first()).toBeVisible();
+          }
           await expect(page.locator('html')).toHaveAttribute('lang', lang.code === 'hi' ? 'hi-IN' : 'en-IN');
 
           const report = await inspectLayout(page);
@@ -192,6 +233,10 @@ test.describe('responsive layout (D21)', () => {
             expect(report.nav, `${where}: navigation mode`).toEqual(vp.width >= 1024 ? { top: true, bottom: false } : { top: false, bottom: true });
           }
 
+          if ('form' in screen && (vp.width === 320 || vp.width === 1920)) {
+            // Phase 4 evidence (git-ignored): the form steps at the narrowest and widest viewport.
+            await page.screenshot({ path: `phase-4-evidence/screens/${screen.name}-${vp.name}-${lang.code}.png`, fullPage: true });
+          }
           if (vp.width <= 414 || vp.width >= 1920 || vp.width === 768) {
             await page.screenshot({ path: testInfo.outputPath(`${screen.name}-${vp.name}-${lang.code}.png`), fullPage: true });
           }

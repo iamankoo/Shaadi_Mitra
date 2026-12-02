@@ -12,6 +12,7 @@ export function StorageNotice() {
   else if (storageStatus.value === 'quota') key = 'quota';
   else if (photoError.value) key = 'photoUnavailable';
   else if (loadOutcome.value === 'corrupt') key = 'corrupt';
+  else if (loadOutcome.value === 'expired') key = 'expired';
 
   if (!key || dismissed.value === key) return null;
   const message = t.storage[key];

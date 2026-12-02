@@ -39,7 +39,7 @@ const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion:
 
 /** Which screen a route shows (homepage sections share the homepage). */
 function screenOf(r: Route): string {
-  return isHomeRoute(r) ? 'home' : r;
+  return isHomeRoute(r) ? 'home' : r === 'editor-family' ? 'editor' : r;
 }
 
 export function App() {
@@ -85,7 +85,7 @@ export function App() {
       <StorageNotice />
       {current === 'splash' && <SplashScreen />}
       {screen === 'home' && <HomeScreen />}
-      {current === 'editor' && <EditorScreen />}
+      {screen === 'editor' && <EditorScreen />}
       {current === 'dev-specimen' && import.meta.env.DEV && <DevSpecimen />}
       {current === 'dev-pdf-lab' && __PDF_LAB__ && <DevPdfLab />}
       {site && <Footer />}

@@ -302,6 +302,12 @@ body:has(.bottom-nav) {
   padding-bottom: calc(4.25rem + env(safe-area-inset-bottom));
 }
 
+/* Focusing a field or jumping to an error scrolls it clear of the fixed tab bar instead of
+ * leaving it underneath (Phase 4 form). Phones only: the bar is hidden from 1024 px. */
+html:has(.bottom-nav) {
+  scroll-padding-bottom: calc(var(--bottom-nav-height) + var(--space-4) + env(safe-area-inset-bottom));
+}
+
 /* ---------- Footer ---------- */
 .site-footer {
   padding: var(--space-5) var(--space-4) var(--space-6);
@@ -382,6 +388,10 @@ body:has(.bottom-nav) {
     padding-bottom: 0;
   }
 
+  html:has(.bottom-nav) {
+    scroll-padding-bottom: 0;
+  }
+
   .brand__mark {
     width: 2.75rem;
   }
@@ -405,4 +415,12 @@ body:has(.bottom-nav) {
 .site-footer {
   content-visibility: auto;
   contain-intrinsic-size: auto 140px;
+}
+
+/* …but not under the details form. The placeholder is taller than the real footer, so when a tap
+ * scrolls the footer toward the viewport the page shrinks and the scroll position is clamped:
+ * everything jumps while the finger/pointer is down and the tap misses its button (seen in WebKit
+ * on "Continue"). On this long screen the footer is simply always laid out. */
+main[data-screen='editor'] ~ .site-footer {
+  content-visibility: visible;
 }

@@ -214,7 +214,7 @@ test.describe('Create Biodata entry', () => {
     await expect.poll(() => inViewport(page, '#templates')).toBe(true);
   });
 
-  test('every Create button leads to the entry screen; nothing pretends to be a form', async ({ page }) => {
+  test('every Create button leads to step 1 of the details form (Phase 4)', async ({ page }) => {
     await openAs(page, 'en');
     for (const locate of [
       () => page.locator('.hero').getByRole('button', { name: en.home.ctaCreate }),
@@ -223,8 +223,8 @@ test.describe('Create Biodata entry', () => {
       await page.goto('/#/');
       await locate().click();
       await expect(page.locator('[data-screen="editor"]')).toBeVisible();
-      await expect(page.locator('[data-screen="editor"] input, [data-screen="editor"] textarea')).toHaveCount(0);
-      await expect(page.getByText(en.editor.nextBody)).toBeVisible();
+      await expect(page.getByRole('heading', { name: en.form.personalTitle, level: 2 })).toBeVisible();
+      await expect(page.locator('[data-screen="editor"]')).toHaveAttribute('data-step', '1');
     }
     await page.goto('/#/');
     await page.locator('.hero').getByRole('button', { name: en.home.ctaExplore }).click();

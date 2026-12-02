@@ -40,6 +40,13 @@ export const biodata = signal<BiodataDocument>(createEmptyDocument());
 export const storageStatus = signal<StorageStatus>('ok');
 export const loadOutcome = signal<LoadResult['status'] | null>(null);
 export const photoError = signal(false);
+/**
+ * What the form shows about saving. Never claims 'saved' unless a write actually succeeded:
+ * idle (nothing entered yet) · saving (a change is waiting for the debounce) · saved ·
+ * unavailable (no usable storage) · failed (the last write failed, e.g. device full).
+ */
+export type SaveState = 'idle' | 'saving' | 'saved' | 'unavailable' | 'failed';
+export const saveState = signal<SaveState>('idle');
 
 export const strings = computed(() => getDictionary(uiLanguage.value));
 export const hasDraft = computed(() => hasUserContent(biodata.value));
@@ -47,12 +54,18 @@ export const hasDraft = computed(() => hasUserContent(biodata.value));
 let storage: KeyValueStorage | null = null;
 let photos: PhotoStore | null = null;
 let autosave: Debounced<[BiodataDocument]> | null = null;
+/** Disposer of the running store; a second initStore() first tears this down (no duplicate listeners). */
+let disposeCurrent: (() => void) | null = null;
+/** Set by startOver(): the fresh empty document it installs must not be written back to storage. */
+let skipNextSave = false;
 
 export interface StoreOptions {
   /** Defaults to window.localStorage when usable. Pass null to simulate unavailable storage. */
   storage?: KeyValueStorage | null;
   photoStore?: PhotoStore;
   autosaveDelayMs?: number;
+  /** The current time for the draft-expiry check (tests pass a fixed date). */
+  now?: Date;
   /** Event targets for page-lifecycle flushes (defaults to window/document when present). */
   lifecycle?: { window?: LifecycleTarget; document?: LifecycleTarget & { readonly visibilityState: DocumentVisibilityState } };
 }
@@ -64,11 +77,14 @@ interface LifecycleTarget {
 
 /** Loads saved state and starts autosave. Returns a disposer (used by tests). */
 export function initStore(options: StoreOptions = {}): () => void {
+  disposeCurrent?.();
   storage = options.storage === undefined ? getBrowserStorage() : options.storage;
   photos = options.photoStore ?? createPhotoStore();
 
   const prefs = loadPrefs(storage);
-  const result = loadDocument(storage);
+  const result = loadDocument(storage, options.now ?? new Date());
+  // An expired draft takes its photo with it, so no orphaned picture stays on the device.
+  if (result.status === 'expired') void photos.remove().catch(() => undefined);
 
   batch(() => {
     uiLanguage.value = prefs.uiLanguage ?? 'en';
@@ -77,6 +93,8 @@ export function initStore(options: StoreOptions = {}): () => void {
     storageStatus.value = result.status === 'unavailable' ? 'unavailable' : result.status === 'too-new' ? 'readonly' : 'ok';
     biodata.value = result.status === 'restored' ? result.doc : createEmptyDocument(uiLanguage.value);
     photoError.value = false;
+    saveState.value =
+      result.status === 'unavailable' ? 'unavailable' : result.status === 'too-new' ? 'failed' : result.status === 'restored' ? 'saved' : 'idle';
   });
 
   autosave = debounce((doc: BiodataDocument) => persist(doc), options.autosaveDelayMs ?? AUTOSAVE_DELAY_MS);
@@ -88,6 +106,12 @@ export function initStore(options: StoreOptions = {}): () => void {
       first = false; // don't re-save what was just loaded
       return;
     }
+    if (skipNextSave) {
+      skipNextSave = false;
+      return;
+    }
+    const status = storageStatus.peek();
+    saveState.value = status === 'unavailable' ? 'unavailable' : status === 'readonly' ? 'failed' : 'saving';
     autosave?.(doc);
   });
 
@@ -101,20 +125,25 @@ export function initStore(options: StoreOptions = {}): () => void {
   win?.addEventListener('pagehide', flushNow);
   doc?.addEventListener('visibilitychange', onVisibility);
 
-  return () => {
+  const dispose = () => {
+    if (disposeCurrent === dispose) disposeCurrent = null;
     autosave?.flush();
     stopEffect();
     win?.removeEventListener('pagehide', flushNow);
     doc?.removeEventListener('visibilitychange', onVisibility);
     autosave = null;
   };
+  disposeCurrent = dispose;
+  return dispose;
 }
 
 function persist(doc: BiodataDocument): void {
-  const status = storageStatus.peek();
-  if (status === 'readonly' || status === 'unavailable') return;
+  // Data from a newer app version is never overwritten; with no storage object there is nothing
+  // to write to. A *failed write* (quota, transient error) is retried on the next change.
+  if (storageStatus.peek() === 'readonly' || storage === null) return;
   const result = saveDocument(storage, doc);
   storageStatus.value = result === 'ok' ? 'ok' : result;
+  saveState.value = result === 'ok' ? 'saved' : result === 'quota' ? 'failed' : 'unavailable';
 }
 
 /** Saves any pending change immediately. */
@@ -207,9 +236,11 @@ export async function startOver(): Promise<void> {
   } catch {
     /* nothing stored or storage unavailable */
   }
+  skipNextSave = autosave !== null;
   batch(() => {
     biodata.value = createEmptyDocument(uiLanguage.peek());
     loadOutcome.value = 'empty';
     photoError.value = false;
+    saveState.value = storageStatus.peek() === 'unavailable' ? 'unavailable' : 'idle';
   });
 }

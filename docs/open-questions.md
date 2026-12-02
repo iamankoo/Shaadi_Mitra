@@ -31,6 +31,25 @@ Phase 0 audit questions and the owner's decisions. **All questions are closed.**
 owner did not answer individually were closed on 2026-11-30 by adopting the default proposed in
 the audit (marked *default adopted*). New questions that arise later go in a new section.
 
+# Phase 4 decisions — **approved by the owner (2026-12-02)**
+
+The defaults below were proposed during Phase 4 and approved unchanged for the testing release. Q-P4-9 stays
+pending until the owner has tested the deployment on real devices.
+
+| # | Question | Decision (approved) |
+|---|---|---|
+| Q-P4-1 | **Minimum / maximum age** is not defined anywhere in the earlier decisions ("too young" only appears in the Phase 4 test list). | Date of birth must give an age of **18–100**. 18 is the lowest legal marriage age in India (women) and avoids a gender-dependent rule. Both limits are constants in `src/state/formValidation.ts`. **Approved.** |
+| Q-P4-2 | **Which fields are required?** | Required — Personal: name, gender, date of birth, religion, height (feet), education, contact number. Family: father's name, mother's name, address. Optional — complexion, occupation, inches, father's/mother's occupation, sisters, brothers, family contact (each is still checked when filled). Empty optional fields will simply be hidden on the biodata (Phase 5). **Approved (as implemented).** |
+| Q-P4-3 | **Seven-day draft expiry** (explicit in the original Phase 4 requirements). Investigation: it was **not** implemented, documented or planned anywhere (code, Phases.md, architecture.md, README.md, local notes, git history). | **Implemented in review.** A saved draft not changed for more than 7 days is erased when the app next starts (exactly 7 days is kept); measured from the document's own `updatedAt`, so every edit restarts the 7 days and merely opening it does not. The draft's photo is erased with it, the user sees a notice (EN/HI), and nothing is reported as saved. Data from a newer app version is never touched; a missing/invalid/future date is kept (when in doubt, keep). Code: `src/storage/local.ts` (`DRAFT_MAX_AGE_DAYS`, `isDraftExpired`, `loadDocument(…, now)`), `store.ts`; tests: `tests/unit/draftExpiry.test.ts`, `form.spec.ts`. What counts as an edit: any change that re-stamps the document (a field, the chosen design, the biodata language, later customization). **Approved: "expires after seven days without a meaningful edit"; behaviour unchanged.** |
+| Q-P4-4 | **What does the last "Finish" do before the preview exists (Phase 5)?** | It validates step 2 and shows a "Your details are complete" panel (everything is saved; preview and PDF come in an upcoming update). No fake preview. **Approved.** |
+| Q-P4-5 | **Preset religion / complexion values.** Values print exactly as entered (D4). | The stored value is the label that was picked (in the UI language at that moment) or the text typed under "Other". A preset is recognised in either language, so switching the UI language keeps the option selected without rewriting the value. **Approved.** |
+| Q-P4-6 | **Phone numbers.** | Exactly 10 digits, optional `+91` (spaces/hyphens and Devanagari digits tolerated; the typed text is stored unchanged). The first digit is **not** restricted to 6–9 so that the (optional) family contact may be a landline. **Approved: ten digits, optional +91, no first-digit restriction.** |
+| Q-P4-7 | **Sibling counts.** The Phase 1 placeholder "e.g. 2 (1 married)" implied free text. | Counts are whole numbers 0–20 (digits only; a Hindi keyboard's ०–९ is converted). "Married/unmarried" details are not part of the locked field list (D3). **Approved: whole numbers 0–20.** |
+| Q-P4-8 | **Photo slot.** | Any image file up to 15 MB is accepted and stored in IndexedDB; no crop/zoom/reposition (Phase 6). **Approved: optional photo, maximum 15 MB.** |
+| Q-P4-9 | **Real-device exit criterion.** "Data survives app switch / reload on a real Android and iPhone." | Cannot be proven from this machine. Manual checklists are in `docs/phase-4-report.md` §10 — **owner to run**. **Status: PENDING** — real-device testing of the deployed testing release is to be done by the owner; it has not been performed. |
+
+---
+
 ## Owner decisions
 
 | # | Decision |

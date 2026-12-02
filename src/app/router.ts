@@ -15,6 +15,8 @@ export type Route =
   | 'features'
   | 'help'
   | 'editor'
+  /** Step 2 of the details form (Family Details); step 1 is 'editor'. */
+  | 'editor-family'
   | 'dev-specimen'
   | 'dev-pdf-lab';
 
@@ -25,6 +27,7 @@ const PATHS: Record<Route, string> = {
   features: '#/features',
   help: '#/help',
   editor: '#/create',
+  'editor-family': '#/create/family',
   'dev-specimen': '#/dev/specimen',
   'dev-pdf-lab': '#/dev/pdf-lab',
 };

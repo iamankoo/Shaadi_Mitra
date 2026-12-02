@@ -55,6 +55,7 @@ src/
   state/
     schema.ts              BiodataDocument types + version number
     validate.ts            Sanitizes untrusted saved data into a well-formed document
+    formValidation.ts      Pure per-field rules of the details form (phone, DOB, height, names…)
     store.ts               Signals: document, ui language, storage status; actions; autosave
     migrations.ts          Upgrades older saved documents to the current schema
   storage/
@@ -63,7 +64,9 @@ src/
   features/
     splash/                Language choice + "Get Started"
     home/                  Homepage (hero, features strip, template gallery, CTA)
-    form/                  Personal + Family detail steps, validation
+    form/                  EditorScreen (two steps, progress, save status, Start over), PersonalStep,
+                           FamilyStep, reusable accessible fields, useStepForm (blur/continue
+                           validation, live-region announcements, focus), PhotoSlot, ConfirmDialog
     preview/               A4 preview, inline editing, customization panel
     photo/                 Upload, crop, zoom, pan, resize (pointer events + canvas)
     pdf/                   stage.ts, rasterize.ts, pdfWriter.ts, imagePdf.ts, download.ts
@@ -159,13 +162,31 @@ is entered, or after the user picks the biodata language on the Create Biodata s
 
 **Routes (Phase 3).** `#/welcome` splash · `#/` home · `#/templates`, `#/features`, `#/help`
 (homepage sections — owner decision, Phase 0 question 3 — the page scrolls to the section) ·
-`#/create` Create Biodata entry. Navigation: top bar from 1024 px, bottom tab bar below
+`#/create` Create Biodata, step 1 · `#/create/family` step 2 (the step is part of the URL, so a
+reload or the browser Back button returns to the right step). Navigation: top bar from 1024 px, bottom tab bar below
 (Home, Biodata, Templates, Features, Help). Focus moves to the new screen on screen changes.
 The gallery's selection writes `templateId` into the one `BiodataDocument` (autosaved).
-Until Phase 4, `#/create` is an entry screen (chosen design and biodata language) that states
-the details form is not available yet — no fake form.
+`#/create` shows the chosen design and biodata language (changeable) above the two-step
+details form (§5.2). Step 2 is only reachable once step 1 is valid.
 
-### 5.2 Form → preview
+### 5.2 Details form (Phase 4)
+Two steps on one screen, both writing straight into the one `BiodataDocument` (no form-local
+copy of the data; the UI keeps only *touched / attempted* flags and the "Other" picker mode).
+- **Step 1 Personal:** name, gender, date of birth (+ derived age, never stored), religion,
+  height (feet + inches selects), complexion, education, occupation, contact number, photo picker.
+  **Step 2 Family:** father/mother name and occupation, sisters, brothers, family contact, address.
+- **Rules** live in `state/formValidation.ts` (pure, shared by UI and tests). An error is shown
+  after blur or a Continue attempt, is recomputed from the document on every render (so it clears
+  the moment the value is valid), is linked with `aria-describedby`, announced in one polite
+  live region, and the first invalid control receives focus. Typed values are never altered by
+  validation. Messages are keys of `dictionary.validation` (EN + HI).
+- **Religion / complexion** pickers store the *label that was picked or typed* (D4: values print
+  as entered); "Other" reveals a text field. A preset is recognised in either language, so
+  switching the UI language keeps the same option selected without rewriting the value.
+- **Save status** (`saveState` signal): idle · saving · saved · unavailable · failed. "Saved" is
+  only shown after a write succeeded.
+
+### 5.2b Form → preview (Phase 5)
 Form inputs write into the document signal. The preview subscribes to the same signal, so it
 re-renders immediately. Inline edits in the preview (`contenteditable` on value/label spans,
 plain-text only) write back to the same fields — there is no second copy of the data.
@@ -173,11 +194,20 @@ plain-text only) write back to the same fields — there is no second copy of th
 ### 5.3 Autosave and restore
 - Every document change is saved to `localStorage` with a ~400 ms debounce, plus a flush on
   `visibilitychange`/`pagehide` (important on mobile, where tabs are killed without warning).
+  `initStore()` registers each listener once: a second call first disposes the previous run.
+- A failed write (quota or a transient error) is reported (`saveState` = failed/unavailable) and
+  retried on the next change; only "no storage object" and "saved by a newer app" stop writes.
 - The photo is stored as a `Blob` in IndexedDB (no base64 bloat, avoids the ~5 MB
   `localStorage` cap). The cropped output is regenerated from the original + crop rect.
+- **Draft expiry:** a saved draft whose `updatedAt` is more than 7 days old is erased at start-up
+  (`loadDocument(storage, now)` → `expired`; its photo is removed too and a notice is shown).
+  Every change re-stamps `updatedAt`, so editing restarts the 7 days; viewing does not. A missing,
+  invalid or future date is kept, and data from a newer app version is never deleted. Migrations
+  must preserve `updatedAt` (the check runs on the migrated data).
 - Load path: read JSON → validate → run `migrations.ts` → hydrate store. Corrupt data is
   discarded with a user-visible notice, never a crash.
-- "Start over" clears both stores after confirmation.
+- "Start over" clears both stores after confirmation (native `<dialog>`; focus starts on Cancel
+  and returns to the button). The fresh empty document it installs is not written back.
 - If storage is unavailable (private mode, quota), the app keeps working in memory and shows a
   non-blocking warning.
 

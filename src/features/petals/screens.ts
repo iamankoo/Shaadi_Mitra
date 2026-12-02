@@ -15,6 +15,7 @@ export function screenKindForRoute(route: Route): ScreenKind {
     // The Create Biodata screen hosts the form (Phase 4); preview (Phase 5) and customization
     // (Phase 7) get their own routes later and map to 'preview' / 'customize'.
     case 'editor':
+    case 'editor-family':
       return 'form';
     case 'dev-specimen':
     case 'dev-pdf-lab':

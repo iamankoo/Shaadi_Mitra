@@ -247,6 +247,40 @@ approves.
 
 **Exit:** data entered on mobile survives app switch / reload on a real Android and iPhone.
 
+**Results (2026-12-02)** — full report: [docs/phase-4-report.md](docs/phase-4-report.md). **Implementation complete and approved by the owner (2026-12-02)** for a testing release; the product decisions Q-P4-1…8 are approved (`docs/open-questions.md`). **The real-device exit criterion below is still PENDING** — the owner will test the deployed build on a real Android and iPhone. Phase 5 is not started; this testing release is not Phase 10.
+- Two-step form at `#/create` and `#/create/family` (step in the URL; step 2 gated on step 1), all
+  fields exactly as listed, religion/complexion pickers with "Other", derived age, photo picker
+  (selection only), inline bilingual validation with live-region announcements and focus
+  handling, progress indicator, save status, Start over with a `<dialog>` confirmation.
+- Rules in `src/state/formValidation.ts`; autosave/pagehide/recovery use the existing store.
+  Small store changes: `saveState`, retry after a failed write, `initStore()` disposes a previous
+  run (no duplicate listeners), the empty document after Start over is not written back.
+- Seven-day draft expiry (explicit requirement; was found **missing**, implemented in review): drafts
+  unchanged for > 7 days are erased at start, with their photo and a notice. See `docs/phase-4-report.md` §1.
+- Other decisions taken without asking (age 18–100, required fields, …): Q-P4-1…9 in `docs/open-questions.md`.
+- **Tests (final, after review corrections):** 265 unit (16 new for expiry); complete `form.spec.ts` (32 tests) —
+  Chromium desktop 32/32, WebKit 31 (+1 skipped by design), Firefox 31 (+1), Pixel 7 emulation 30 (+2),
+  iPhone 15 emulation 30 (+2); responsive matrix 25/25 (12 viewports × EN/HI, 5 form screens incl. all-errors
+  states); Phase 1–3 regression: desktop 43 / mobile 33 pass (baselines compared, not regenerated),
+  `site.spec` on Firefox/WebKit/iPhone emulation pass; PDF suite on Chromium, Firefox, WebKit, Pixel 7 and
+  iPhone 15 emulation pass (skips: device-profile viewport tests; native print only in desktop Chromium);
+  typecheck and build clean (JS 33.38 KB gz). Exact commands: `docs/phase-4-report.md` §4.
+- Defects found by the verification and fixed (each with a regression test): footer `content-visibility` layout
+  jump that made taps miss Continue (pre-existing Phase 3 defect); focus stolen from the first field on step
+  change; focused field hidden under the phone tab bar; radio hit area 42 px.
+- **Phase 3 browser-validation gap remains visible** (its own full browser suite was never run before its
+  commit); Phase 4 only adds the runs listed above — see report §5.
+
+**Exit criteria status**
+| Criterion | Status |
+|---|---|
+| Step 1 and step 2 with every listed field, pickers + Other, Indian phone rule, inline bilingual errors, progress | ✅ |
+| Debounced autosave, `pagehide` flush, restore on reload (both languages), Start over with confirmation, storage-unavailable warning | ✅ |
+| Unit: phone formats, DOB future/too young, autosave debounce; E2E: reload restore, close-context recovery, storage-throws | ✅ |
+| Accessibility: labelled inputs, `aria-live` errors, keyboard only | ✅ |
+| Responsive (D21): both steps at all 8 viewports × EN/HI, ≥ 44 px, `tel`/`date`, Hindi labels never truncated | ✅ |
+| **Data entered on mobile survives app switch / reload on a real Android and iPhone** | ⏳ **PENDING — not verified; the owner will test the deployed testing release on physical devices** (checklists: README "Testing release" and report §9) |
+
 ## Phase 5 — Templates & live preview
 **Build**
 - Template registry for the 4 original templates, one entry per file — `template 1.png` to

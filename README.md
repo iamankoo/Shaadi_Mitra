@@ -9,9 +9,10 @@ Hindi or English PDF.
 > 🔒 **Private by design.** No login, no sign-up, no server, no database. Your details and photo
 > never leave your device — everything runs in your browser and is saved only on your device.
 
-**Status:** Phases 1 (foundation) and 2 (PDF export methods) complete. Phase 3 (splash,
-language choice, homepage, navigation and template gallery) built, awaiting review — see
-[Phases.md](Phases.md) and [docs/phase-2-pdf-report.md](docs/phase-2-pdf-report.md).
+**Status:** Phases 1 (foundation), 2 (PDF export methods) and 3 (splash, homepage, gallery)
+complete. Phase 4 (two-step details form with autosave) is implemented and published as a **testing
+release**; its real-device exit criterion is still pending the owner's manual test. Not a production
+release (Phase 10). See [Phases.md](Phases.md) and [docs/phase-4-report.md](docs/phase-4-report.md).
 
 ## Features (planned)
 
@@ -57,6 +58,7 @@ npm run dev          # http://localhost:5173
 | `npm run typecheck` | TypeScript checks only |
 | `npm test` | Unit tests (Vitest) |
 | `npm run test:e2e` | End-to-end tests (Playwright; run `npx playwright install` once) |
+| `PW_LITE=1 npx playwright test --project=desktop-chromium` | Low-memory browser tests: one worker, no lab build, no servers started — run `npx vite --port 5199 --strictPort` first |
 | `npm run test:pdf` | PDF export tests only (all engines; add `PDF_CHANNELS=1` for installed Chrome/Edge) |
 | `npm run build:lab` / `npm run preview:lab` | Build / serve the production build plus the dev-only PDF lab (`#/dev/pdf-lab`) |
 | `npm run pdf:evidence` | Regenerate PDF samples, screenshots and timings into `phase-2-evidence/` (needs `preview:lab` on port 5299) |
@@ -85,6 +87,33 @@ npm run deploy
 
 Alternatively, connect this GitHub repository in the Cloudflare dashboard with build command
 `npm run build` and output directory `dist`.
+
+## Testing release (Phase 4)
+
+The testing build is the same static `dist/` described above. After deploying (`npm run deploy`),
+Cloudflare prints the URL (`https://shaadi-mitra.<your-subdomain>.workers.dev` for the configured
+Workers Static Assets project); open that URL — it is also the origin that holds your drafts.
+
+What to try on a real **Android (Chrome)** and **iPhone (Safari)**:
+1. Choose a language, tap *Create Biodata*, fill step 1 (name, gender, date, religion, height, education,
+   phone) and *Continue*; fill step 2.
+2. **Draft survival:** switch to another app for a minute and return; reload; fully close the browser
+   and reopen the site — values, step and photo should all be back.
+3. Switch English ↔ Hindi: what you typed must not change.
+4. Validation: press *Continue* with empty fields (errors in the chosen language, first bad field
+   focused); try a 9-digit phone, a future date of birth, 25 brothers.
+5. Keyboard and scrolling: numeric keypad for phone/counts, date picker for birth date; the keyboard
+   must never hide the focused field; tapping *Continue* must not make the page jump.
+6. *Start over*: Cancel keeps everything, confirm clears everything.
+7. **Seven-day expiry without waiting:** drafts unchanged for more than 7 days are erased at start. On a
+   desktop browser open DevTools → Application → Local Storage → `shaadi-mitra:document`, change
+   `updatedAt` to a date 8 days ago, reload: the form is empty and a notice appears. (On a phone, do
+   this with the site open in a desktop browser or remote-debugging; or trust the automated tests.)
+8. Private browsing: a "Save unavailable" notice appears and the form still works.
+
+Everything stays in the browser (localStorage + IndexedDB); nothing is uploaded. Full checklist:
+[docs/phase-4-report.md](docs/phase-4-report.md) §9. Tell the maintainer what you saw; the exit
+criterion is only met once real Android and iPhone runs pass.
 
 ## Privacy
 

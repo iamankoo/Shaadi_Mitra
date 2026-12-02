@@ -30,6 +30,9 @@ export class FakeLifecycle {
   removeEventListener(type: string, fn: () => void): void {
     this.listeners.get(type)?.delete(fn);
   }
+  listenerCount(type: string): number {
+    return this.listeners.get(type)?.size ?? 0;
+  }
   dispatch(type: string): void {
     for (const fn of this.listeners.get(type) ?? []) fn();
   }

@@ -47,6 +47,11 @@ export function RouteLink({ to, class: className, children, current, label }: { 
   );
 }
 
+/** Both form steps belong to the "Create Biodata" destination. */
+function isCurrentRoute(r: Route): boolean {
+  return route.value === r || (r === 'editor' && route.value === 'editor-family');
+}
+
 export function TopNav() {
   const t = strings.value;
   return (
@@ -54,7 +59,7 @@ export function TopNav() {
       <ul>
         {NAV_ITEMS.map((item) => (
           <li key={item.route}>
-            <RouteLink to={item.route} class="top-nav__link" current={route.value === item.route}>
+            <RouteLink to={item.route} class="top-nav__link" current={isCurrentRoute(item.route)}>
               <Icon name={item.icon} size={20} />
               <span>{item.label(t)}</span>
             </RouteLink>
@@ -75,7 +80,7 @@ export function BottomNav() {
             <RouteLink
               to={item.route}
               class="bottom-nav__link"
-              current={route.value === item.route}
+              current={isCurrentRoute(item.route)}
               label={item.short(t) === item.label(t) ? undefined : item.label(t)}
             >
               <Icon name={item.icon} size={22} />
