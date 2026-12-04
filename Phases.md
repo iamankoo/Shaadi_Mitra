@@ -225,7 +225,7 @@ approves.
 | Responsive (D21): bottom nav < 1024, top nav ≥ 1024, hero aspect, A4 cards | ✅ |
 | Owner sign-off on side-by-side screenshots vs. mockups | ⏳ pending (`phase-3-evidence/side-by-side/`) |
 
-## Phase 4 — Details form & autosave
+## Phase 4 — Details form & autosave ✅ approved and complete (2026-12-04)
 **Build**
 - Step 1 Personal Details: name, gender, DOB (shows derived age), religion, height (ft/in),
   complexion, education, occupation, contact number, optional photo slot (picker only).
@@ -247,9 +247,9 @@ approves.
 
 **Exit:** data entered on mobile survives app switch / reload on a real Android and iPhone.
 
-**Results (2026-12-02)** — full report: [docs/phase-4-report.md](docs/phase-4-report.md). **Implementation complete and approved by the owner (2026-12-02)** for a testing release; the product decisions Q-P4-1…8 are approved (`docs/open-questions.md`). **The real-device exit criterion below is still PENDING** — the owner will test the deployed build on a real Android and iPhone. Phase 5 is not started; this testing release is not Phase 10.
+**Results** — full report: [docs/phase-4-report.md](docs/phase-4-report.md). **Phase 4 is approved and complete (owner, 2026-12-04).** The owner manually tested the deployed testing release on a real Android phone and a real iPhone and confirmed the exit criterion is satisfied. Product decisions Q-P4-1…9 are closed (`docs/open-questions.md`). Phase 5 is not started; the testing release is not Phase 10.
 - **Testing release deployed:** https://shaadimitra.shaadi-mitra.workers.dev (Workers Static Assets,
-  commit `c8e1647`); live smoke tests in `docs/phase-4-report.md` §11. Real-device testing pending.
+  commit `c8e1647`); live smoke tests in `docs/phase-4-report.md` §11. Real-device testing passed (owner, 2026-12-04).
 - Two-step form at `#/create` and `#/create/family` (step in the URL; step 2 gated on step 1), all
   fields exactly as listed, religion/complexion pickers with "Other", derived age, photo picker
   (selection only), inline bilingual validation with live-region announcements and focus
@@ -281,7 +281,7 @@ approves.
 | Unit: phone formats, DOB future/too young, autosave debounce; E2E: reload restore, close-context recovery, storage-throws | ✅ |
 | Accessibility: labelled inputs, `aria-live` errors, keyboard only | ✅ |
 | Responsive (D21): both steps at all 8 viewports × EN/HI, ≥ 44 px, `tel`/`date`, Hindi labels never truncated | ✅ |
-| **Data entered on mobile survives app switch / reload on a real Android and iPhone** | ⏳ **PENDING — not verified; the owner will test the deployed testing release on physical devices** (checklists: README "Testing release" and report §9) |
+| **Data entered on mobile survives app switch / reload on a real Android and iPhone** | ✅ **passed** — manual test by the owner on a real Android phone and a real iPhone (reported 2026-12-04) |
 
 ## Phase 5 — Templates & live preview
 **Build**

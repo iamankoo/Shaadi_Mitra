@@ -1,7 +1,7 @@
 # Phase 4 — Details form & autosave: report
 
 _Built 2026-12-02, review corrections applied the same day; product decisions approved by the owner for a testing release. The real-device exit
-criterion is **still open** (§9) — nothing below claims it has passed._
+criterion was **met on 2026-12-04** by the owner's manual real-device testing (§12); Phase 4 is approved._
 
 ## 1. Seven-day draft expiry — investigation and outcome
 
@@ -124,7 +124,7 @@ default · **N** new product decision that needs your approval.
 | Q-P4-6 | Phone: exactly 10 digits, optional `+91`, spaces/hyphens and Devanagari digits tolerated, text stored as typed; first digit not limited to 6–9 | **E** for "10 digits, optional +91"; the rest **D** |
 | Q-P4-7 | Sibling counts are whole numbers 0–20; "married" free text dropped | **E** ("non-negative whole numbers"); the 20 limit is **D** |
 | Q-P4-8 | Photo slot accepts any image ≤ 15 MB, stored unchanged | **D** (selection only per the brief; limit is mine) |
-| Q-P4-9 | Real-device criterion stays open; checklists in §9 | **E** |
+| Q-P4-9 | Real-device criterion passed (owner, 2026-12-04, §12); checklists in §9 | **E** |
 
 Items needing your approval: **Q-P4-1** and **Q-P4-2** (and, only if you disagree, the "from last change"
 semantics of Q-P4-3). Nothing else changes a product requirement.
@@ -143,7 +143,7 @@ no horizontal overflow, clipping or overlap at 12 viewports in English and Hindi
 - WebKit on Windows, iPhone/Pixel emulation and desktop browsers are **not** Safari or real phones.
 - Photo: any image ≤ 15 MB, no crop/zoom (Phase 6).
 
-## 9. Manual device validation — **OWNER TO RUN** (exit criterion not met)
+## 9. Manual device validation checklist (run by the owner — result in §12)
 
 Exit criterion: *data entered on mobile survives app switch / reload on a real Android and iPhone.*
 Browser emulation does **not** satisfy it. Use the deployed or LAN-served build.
@@ -227,3 +227,23 @@ byte-identical to the build and decodes with no console error when not interrupt
 Notes: scripted (non-browser) clients get a 200 over plain `http://`; browsers upgrade because `.dev` is on
 the HTTPS-only preload list. No HSTS header was added. These are emulations and desktop engines — **not**
 real devices; the exit criterion stays open until the owner completes §9.
+
+## 12. Owner approval and real-device result (2026-12-04)
+
+The owner reports having completed manual testing of the testing release
+(https://shaadimitra.shaadi-mitra.workers.dev, code commit `c8e1647`) on a **real Android phone and a real
+iPhone**, states that the Phase 4 real-device exit criterion is satisfied, and **explicitly approves Phase 4**.
+
+This result is the owner's own testing: device models, OS and browser versions and a per-step log were not
+recorded here, and nothing in it was reproduced by automation. Statements in §10–§11 that the criterion was
+open describe the state before this test.
+
+Still open and unchanged by this approval: the Phase 3 browser-test gap (§5) and the limitations in §8.
+Phase 5 has not been started; Phase 10 is not complete.
+
+**Test correction made at approval time.** The pre-commit unit run on 2026-12-04 failed one test (264 of 265):
+two startup tests in `tests/unit/draftExpiry.test.ts` stamped the saved draft with the *real* clock but compared
+it with fixed dates around 2026-12-02, so they only passed near the day they were written — contrary to §1's
+"controlled timestamps". Both now pin the clock and assert the saved stamp. Test-only change (no application code,
+no assertion removed); afterwards typecheck and build were clean and 265/265 unit tests passed in three runs.
+The browser suites were not re-run for this documentation/test-only commit.

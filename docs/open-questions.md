@@ -33,8 +33,8 @@ the audit (marked *default adopted*). New questions that arise later go in a new
 
 # Phase 4 decisions — **approved by the owner (2026-12-02)**
 
-The defaults below were proposed during Phase 4 and approved unchanged for the testing release. Q-P4-9 stays
-pending until the owner has tested the deployment on real devices.
+The defaults below were proposed during Phase 4 and approved unchanged. Q-P4-9 was closed on 2026-12-04 after
+the owner tested the deployment on real devices and approved Phase 4.
 
 | # | Question | Decision (approved) |
 |---|---|---|
@@ -46,7 +46,7 @@ pending until the owner has tested the deployment on real devices.
 | Q-P4-6 | **Phone numbers.** | Exactly 10 digits, optional `+91` (spaces/hyphens and Devanagari digits tolerated; the typed text is stored unchanged). The first digit is **not** restricted to 6–9 so that the (optional) family contact may be a landline. **Approved: ten digits, optional +91, no first-digit restriction.** |
 | Q-P4-7 | **Sibling counts.** The Phase 1 placeholder "e.g. 2 (1 married)" implied free text. | Counts are whole numbers 0–20 (digits only; a Hindi keyboard's ०–९ is converted). "Married/unmarried" details are not part of the locked field list (D3). **Approved: whole numbers 0–20.** |
 | Q-P4-8 | **Photo slot.** | Any image file up to 15 MB is accepted and stored in IndexedDB; no crop/zoom/reposition (Phase 6). **Approved: optional photo, maximum 15 MB.** |
-| Q-P4-9 | **Real-device exit criterion.** "Data survives app switch / reload on a real Android and iPhone." | Cannot be proven from this machine. Manual checklists are in `docs/phase-4-report.md` §10 — **owner to run**. **Status: PENDING** — real-device testing of the deployed testing release is to be done by the owner; it has not been performed. |
+| Q-P4-9 | **Real-device exit criterion.** "Data survives app switch / reload on a real Android and iPhone." | Could not be proven from the development machine; checklists are in `docs/phase-4-report.md` §9. **Status: PASSED** — the owner completed manual testing on a real Android phone and a real iPhone and approved Phase 4 (2026-12-04). |
 
 ---
 

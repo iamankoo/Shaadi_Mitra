@@ -151,14 +151,22 @@ describe('store: expiry on startup', () => {
     dispose = initStore({ storage, photoStore: createPhotoStore(photoFactory), lifecycle: { window: life, document: life }, now });
   };
 
+  /** Pins the clock that stamps `updatedAt` (only Date: IndexedDB still needs real timers). */
+  const clockAt = (date: Date) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(date);
+  };
+  const savedStamp = () => JSON.parse(storage.data.get(DOC_KEY) ?? 'null')?.updatedAt;
+
   it('starts with a clean form, reports it, erases the draft and its photo, and does not claim anything is saved', async () => {
     // Day 0: a draft with a photo exists.
+    clockAt(T0);
     start(T0);
     updatePersonal('name', 'Rahul Sharma');
     await setPhoto(new Blob([new Uint8Array([1, 2, 3])], { type: 'image/jpeg' }));
     dispose!();
     dispose = undefined;
-    expect(storage.data.has(DOC_KEY)).toBe(true);
+    expect(savedStamp()).toBe(T0.toISOString());
 
     // Day 8: expired.
     start(after(8 * DAY));
@@ -173,11 +181,13 @@ describe('store: expiry on startup', () => {
   });
 
   it('a draft at day 6 is restored, with its photo', async () => {
+    clockAt(T0);
     start(T0);
     updatePersonal('name', 'Rahul Sharma');
     await setPhoto(new Blob([new Uint8Array([9])], { type: 'image/png' }));
     dispose!();
     dispose = undefined;
+    expect(savedStamp()).toBe(T0.toISOString());
 
     start(after(6 * DAY));
     expect(loadOutcome.value).toBe('restored');

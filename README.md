@@ -10,9 +10,9 @@ Hindi or English PDF.
 > never leave your device — everything runs in your browser and is saved only on your device.
 
 **Status:** Phases 1 (foundation), 2 (PDF export methods) and 3 (splash, homepage, gallery)
-complete. Phase 4 (two-step details form with autosave) is implemented and published as a **testing
-release**; its real-device exit criterion is still pending the owner's manual test. Not a production
-release (Phase 10). See [Phases.md](Phases.md) and [docs/phase-4-report.md](docs/phase-4-report.md).
+complete. Phase 4 (two-step details form with autosave) is **approved and complete**, including the
+owner's manual test on a real Android phone and iPhone. It is published as a testing release, not the
+production release (Phase 10). Phase 5 is not started. See [Phases.md](Phases.md) and [docs/phase-4-report.md](docs/phase-4-report.md).
 
 ## Features (planned)
 
