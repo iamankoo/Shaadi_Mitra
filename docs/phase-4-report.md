@@ -194,6 +194,36 @@ Configuration found: Cloudflare **Workers Static Assets** (`wrangler.jsonc`, pro
 `dist/`, SPA fallback), no Worker script, no bindings, no secrets; `public/_headers` carries the CSP and
 security headers. `npm run deploy` = `npm run build && wrangler deploy`. Cloudflare Pages is not configured.
 
-**Not deployed.** `npx wrangler whoami` reports *not authenticated* and no Cloudflare token variable is
-set. No project, account, URL or deployment history could be verified, so none is claimed. The owner needs to
-authorize Cloudflare (see the hand-off message): run `npx wrangler login` once, then `npm run deploy`.
+**Deployed** after the owner authorized Cloudflare (`wrangler login`). Before deploying, the Worker did not
+exist on the account (no deployment history).
+
+| Item | Value |
+|---|---|
+| Testing URL | **https://shaadimitra.shaadi-mitra.workers.dev** |
+| Project (Worker) name | `shaadimitra` — Workers Static Assets, Free plan, no bindings |
+| Deployed commit | `c8e16477e365f0a6b9e77eaafbccb46d5151e696` (`npm run deploy`, 63 files uploaded) |
+| Cloudflare version ID | `9fbfbb95-bab1-46be-815a-5ec30a304c83` |
+
+HTTPS was not available for the first moments after the first deploy (the certificate for the new
+subdomain was still being issued); it answered within a minute of polling.
+
+### Smoke tests against the live URL (temporary scripts, not committed)
+
+| Check | Result |
+|---|---|
+| HTTPS 200; CSP, `Referrer-Policy`, `nosniff`, `Permissions-Policy` as in `public/_headers`; immutable caching of assets and fonts; unknown paths fall back to the app | pass |
+| All 63 deployed files byte-identical to the local build | pass |
+| Browser run — splash, floral effect, English, fonts and images, direct load + refresh of `#/create` and `#/create/family`, draft in `localStorage`, photo surviving reload (IndexedDB), Hindi with values untouched, Start over, no foreign requests | Chromium 25/25 · WebKit 25/25 · Firefox 23/24 (see below) |
+| Pixel 7 emulation (inside the Chromium and WebKit runs): Hindi form, no horizontal overflow | pass |
+| A browser given `http://` ends up on `https://` (secure context); `ShaadiMitra` in capitals resolves | pass (Chromium) |
+
+Runs that did not pass first time, on a slow local connection: one Chromium run listed a failed petal image
+request (the file serves 200 and the re-run was clean); two WebKit runs hit a 30 s load timeout or the
+script's own missing wait before the Hindi check (clean after the script was corrected; the app was not
+changed). The one Firefox miss is a console message "Image corrupt or truncated" for
+`template-4-thumb.webp`, logged when a navigation in the script aborted that download; the live file is
+byte-identical to the build and decodes with no console error when not interrupted.
+
+Notes: scripted (non-browser) clients get a 200 over plain `http://`; browsers upgrade because `.dev` is on
+the HTTPS-only preload list. No HSTS header was added. These are emulations and desktop engines — **not**
+real devices; the exit criterion stays open until the owner completes §9.

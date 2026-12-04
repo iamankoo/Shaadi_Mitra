@@ -90,9 +90,9 @@ Alternatively, connect this GitHub repository in the Cloudflare dashboard with b
 
 ## Testing release (Phase 4)
 
-The testing build is the same static `dist/` described above. After deploying (`npm run deploy`),
-Cloudflare prints the URL (`https://shaadimitra.<your-subdomain>.workers.dev` for the configured
-Workers Static Assets project); open that URL — it is also the origin that holds your drafts.
+**Open: https://shaadimitra.shaadi-mitra.workers.dev** (Cloudflare Workers Static Assets, Free plan).
+It is the static `dist/` described above; redeploy with `npm run deploy`. Drafts are stored per address,
+so keep using this same URL while testing. This is a testing release, not the production release.
 
 What to try on a real **Android (Chrome)** and **iPhone (Safari)**:
 1. Choose a language, tap *Create Biodata*, fill step 1 (name, gender, date, religion, height, education,

@@ -248,6 +248,8 @@ approves.
 **Exit:** data entered on mobile survives app switch / reload on a real Android and iPhone.
 
 **Results (2026-12-02)** — full report: [docs/phase-4-report.md](docs/phase-4-report.md). **Implementation complete and approved by the owner (2026-12-02)** for a testing release; the product decisions Q-P4-1…8 are approved (`docs/open-questions.md`). **The real-device exit criterion below is still PENDING** — the owner will test the deployed build on a real Android and iPhone. Phase 5 is not started; this testing release is not Phase 10.
+- **Testing release deployed:** https://shaadimitra.shaadi-mitra.workers.dev (Workers Static Assets,
+  commit `c8e1647`); live smoke tests in `docs/phase-4-report.md` §11. Real-device testing pending.
 - Two-step form at `#/create` and `#/create/family` (step in the URL; step 2 gated on step 1), all
   fields exactly as listed, religion/complexion pickers with "Other", derived age, photo picker
   (selection only), inline bilingual validation with live-region announcements and focus
