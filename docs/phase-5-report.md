@@ -283,3 +283,10 @@ test per language in `preview.spec.ts` (form, preview, overflow list, editing, r
 **Not run on the final code:** the PDF-spike suite (`pdf.spec.ts`) — the owner asked for no further
 test runs. Its last run, earlier on 2026-12-05, was 47 passed, 18 skipped, 0 failed. Real devices and
 real Safari were not tested for Phase 5.
+
+### 13.3 Found in the live check and fixed
+At 390 px the selected "Royal Dark Traditional" card split its last word ("Traditiona / l"). The design
+cards on 360–479 px screens now use tighter spacing and slightly smaller names
+(`src/features/form/editor.css`). Checked once in installed Chrome at 320, 360, 375, 390, 412 and 430 px,
+English and Hindi, selecting each design: no split word, no sideways scrolling. The A4 page and its
+baselines are not involved. The suites in §13.2 ran before this CSS-only change and were not repeated.

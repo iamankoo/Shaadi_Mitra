@@ -747,6 +747,22 @@ textarea.field__control {
   }
 }
 
+/* Four narrow columns on phones: tighter cards, so no design name is split mid-word (the bold
+   "Traditional" of a selected card is the widest). */
+@media (min-width: 360px) and (max-width: 479.98px) {
+  .template-picker {
+    gap: var(--space-1);
+  }
+
+  .template-picker__option {
+    padding-inline: 1px;
+  }
+
+  .template-picker__name {
+    font-size: 0.68rem;
+  }
+}
+
 @media (min-width: 360px) {
   .template-picker {
     grid-template-columns: repeat(4, minmax(0, 1fr));
