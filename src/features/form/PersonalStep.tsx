@@ -8,7 +8,7 @@ import {
   todayIso,
   validatePersonal,
 } from '../../state/formValidation';
-import { biodata, strings, updatePersonal } from '../../state/store';
+import { biodata, setChoice, strings, updatePersonal } from '../../state/store';
 import { ChoiceWithOther, GenderField, HeightField, TextField } from './fields';
 import { PhotoSlot } from './PhotoSlot';
 import { useStepForm } from './useStepForm';
@@ -81,9 +81,10 @@ export function PersonalStep({ onContinue }: { onContinue: () => void }) {
           label={t.form.labels.religion}
           otherLabel={t.form.religionOther}
           value={p.religion}
+          source={p.religionChoice}
           maxLength={LIMITS.other}
           error={form.shown('religion')}
-          onValue={(v) => updatePersonal('religion', v)}
+          onChoose={(v, source) => setChoice('religion', v, source)}
           onBlur={form.onBlur('religion')}
         />
 
@@ -104,9 +105,10 @@ export function PersonalStep({ onContinue }: { onContinue: () => void }) {
           otherLabel={t.form.complexionOther}
           optional
           value={p.complexion}
+          source={p.complexionChoice}
           maxLength={LIMITS.other}
           error={form.shown('complexion')}
-          onValue={(v) => updatePersonal('complexion', v)}
+          onChoose={(v, source) => setChoice('complexion', v, source)}
           onBlur={form.onBlur('complexion')}
         />
 

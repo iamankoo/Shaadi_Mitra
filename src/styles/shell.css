@@ -201,6 +201,27 @@ main:focus {
   background: linear-gradient(90deg, var(--color-gold-300), transparent);
 }
 
+/* A small gold diamond closes each line next to the rings (as in the mockups). */
+.ring-divider__line {
+  position: relative;
+}
+
+.ring-divider__line::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 0.4rem;
+  height: 0.4rem;
+  background: var(--color-gold-300);
+  transform: translate(0, -50%) rotate(45deg);
+}
+
+.ring-divider__line:last-child::after {
+  right: auto;
+  left: 0;
+}
+
 /* ---------- Top navigation (≥ 1024 px) ---------- */
 .top-nav {
   display: none;

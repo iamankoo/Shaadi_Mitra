@@ -43,9 +43,9 @@ export default defineConfig({
     { name: 'desktop-chromium', testIgnore: /pdf\.spec\.ts/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'mobile-chromium', testIgnore: /pdf\.spec\.ts/, use: { ...devices['Pixel 7'] } },
     // Phase 3 site and Phase 4 form behaviour in the other engines (Playwright builds; WebKit on Windows is not Safari).
-    { name: 'site-firefox', testMatch: /(site|form)\.spec\.ts/, use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 900 } } },
-    { name: 'site-webkit', testMatch: /(site|form)\.spec\.ts/, use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } } },
-    { name: 'site-iphone15-emulated', testMatch: /(site|form)\.spec\.ts/, use: { ...devices['iPhone 15'] } },
+    { name: 'site-firefox', testMatch: /(site|form|preview|petals)\.spec\.ts/, use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 900 } } },
+    { name: 'site-webkit', testMatch: /(site|form|preview|petals)\.spec\.ts/, use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } } },
+    { name: 'site-iphone15-emulated', testMatch: /(site|form|preview|petals)\.spec\.ts/, use: { ...devices['iPhone 15'] } },
 
     { name: 'pdf-chromium', ...pdf, use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 }, ...pdf.use } },
     { name: 'pdf-firefox', ...pdf, use: { ...devices['Desktop Firefox'], viewport: { width: 1920, height: 1080 }, ...pdf.use } },

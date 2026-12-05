@@ -5,10 +5,11 @@
  * so no English text can leak into the Hindi form.
  */
 import type { ComponentChildren } from 'preact';
-import { useState } from 'preact/hooks';
 import type { ErrorKey } from '../../state/formValidation';
 import { strings, uiLanguage } from '../../state/store';
-import { OPTION_GROUPS, matchOption, optionLabel, type OptionGroup } from './options';
+import { OPTION_GROUPS, ambiguousPreset, optionLabel, presetOf, type OptionGroup } from './options';
+import { format } from '../../i18n';
+import type { ChoiceSource } from '../../state/schema';
 
 type ValidationMessages = Record<string, string>;
 
@@ -176,7 +177,9 @@ export interface ChoiceWithOtherProps {
   otherLabel: string;
   /** The value kept in the document: a picked label or the typed text. */
   value: string;
-  onValue: (value: string) => void;
+  /** How the document says it was chosen (absent in older drafts). */
+  source: ChoiceSource | undefined;
+  onChoose: (value: string, source: ChoiceSource | undefined) => void;
   onBlur: () => void;
   error?: ErrorKey | null | undefined;
   optional?: boolean | undefined;
@@ -187,9 +190,12 @@ export interface ChoiceWithOtherProps {
 export function ChoiceWithOther(p: ChoiceWithOtherProps) {
   const t = strings.value.form;
   const lang = uiLanguage.value;
-  // "Other" stays selected while the user types, even if the text happens to equal a preset.
-  const [otherMode, setOtherMode] = useState(() => p.value.trim() !== '' && matchOption(p.group, p.value) === null);
-  const preset = otherMode ? null : matchOption(p.group, p.value);
+  // Only a value picked from the list shows as that preset. Everything else — typed text, and
+  // older values of unknown origin — shows under "Other", exactly as it will print.
+  const preset = presetOf(p.group, p.value, p.source);
+  const otherMode = p.source === 'custom' || (p.value.trim() !== '' && preset === null);
+  const unknown = ambiguousPreset(p.group, p.value, p.source);
+  const note = unknown ? format(t.legacyChoice, { option: optionLabel(p.group, unknown, lang) }) : '';
   const message = errorMessage(p.error, otherMode);
   const selectValue = otherMode ? OTHER : (preset ?? '');
   const otherId = `${p.id}-other`;
@@ -207,13 +213,9 @@ export function ChoiceWithOther(p: ChoiceWithOtherProps) {
         describedByIds={describedBy(p.id, undefined, message)}
         onBlur={() => !otherMode && p.onBlur()}
         onChange={(v) => {
-          if (v === OTHER) {
-            setOtherMode(true);
-            p.onValue('');
-          } else {
-            setOtherMode(false);
-            p.onValue(v === '' ? '' : optionLabel(p.group, v, lang));
-          }
+          if (v === OTHER) p.onChoose('', 'custom');
+          else if (v === '') p.onChoose('', undefined);
+          else p.onChoose(optionLabel(p.group, v, lang), 'preset');
         }}
       >
         <option value="">{t.selectPlaceholder}</option>
@@ -238,10 +240,15 @@ export function ChoiceWithOther(p: ChoiceWithOtherProps) {
             maxLength={p.maxLength}
             autoComplete="off"
             aria-invalid={p.error ? 'true' : undefined}
-            aria-describedby={describedBy(p.id, undefined, message)}
-            onInput={(e) => p.onValue(e.currentTarget.value)}
+            aria-describedby={[describedBy(p.id, undefined, message), note ? `${p.id}-saved` : ''].filter(Boolean).join(' ') || undefined}
+            onInput={(e) => p.onChoose(e.currentTarget.value, 'custom')}
             onBlur={p.onBlur}
           />
+          {note && (
+            <p id={`${p.id}-saved`} class="field__hint" data-testid={`${p.id}-saved`}>
+              {note}
+            </p>
+          )}
         </div>
       )}
       <ErrorLine id={p.id} message={message} />

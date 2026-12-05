@@ -19,8 +19,8 @@ export function HomeScreen() {
       <Hero />
       <FeatureStrip />
       <TemplateGallery />
-      <HelpSection />
       <BottomCta />
+      <HelpSection />
     </main>
   );
 }
@@ -74,8 +74,8 @@ function Hero() {
   const h = t.home;
   return (
     <section class="hero" aria-labelledby="hero-title">
-      <img class="hero__mandala hero__mandala--left" src="/images/ornaments/mandala-bottom-left.webp" alt="" width="330" height="368" aria-hidden="true" />
-      <img class="hero__mandala hero__mandala--right" src="/images/ornaments/mandala-top-right.webp" alt="" width="365" height="309" aria-hidden="true" />
+      <img fetchpriority="low" class="hero__mandala hero__mandala--left" srcset="/images/ornaments/mandala-bottom-left-240.webp 240w, /images/ornaments/mandala-bottom-left.webp 330w" sizes="(min-width: 1019px) 14rem, (min-width: 510px) 22vw, 7rem" src="/images/ornaments/mandala-bottom-left.webp" alt="" width="330" height="368" aria-hidden="true" />
+      <img fetchpriority="low" class="hero__mandala hero__mandala--right" srcset="/images/ornaments/mandala-top-right-240.webp 240w, /images/ornaments/mandala-top-right.webp 365w" sizes="(min-width: 1019px) 14rem, (min-width: 510px) 22vw, 7rem" src="/images/ornaments/mandala-top-right.webp" alt="" width="365" height="309" aria-hidden="true" />
       <div class="hero__inner">
         <div class="hero__copy">
           <h1 id="hero-title" class="hero__title">
@@ -164,7 +164,8 @@ function TemplateGallery() {
   return (
     <section id="templates" class="gallery" aria-labelledby="templates-title">
       <SectionHeading id="templates-title" title={t.home.popularTitle} subtitle={t.home.popularSubtitle} />
-      <p class="gallery__hint">{t.home.galleryHint}</p>
+      {/* The mockups show no instructions here; they stay for screen-reader users. */}
+      <p class="visually-hidden">{t.home.galleryHint}</p>
       <ul class="gallery__grid">
         {TEMPLATE_IDS.map((id) => {
           const tpl = t.templates[id];
@@ -179,7 +180,7 @@ function TemplateGallery() {
                 onClick={() => setTemplate(id)}
               >
                 <span class="template-card__frame">
-                  <img src={`/images/templates/${id}-thumb.webp`} alt="" width="480" height="671" loading="lazy" decoding="async" />
+                  <img fetchpriority="low" src={`/images/templates/${id}-thumb.webp`} alt="" width="480" height="671" loading="lazy" decoding="async" />
                   {isSelected && (
                     <span class="template-card__check" aria-hidden="true">
                       <Icon name="check" size={18} />
@@ -191,13 +192,14 @@ function TemplateGallery() {
                   <Icon name={BADGE_ICONS[id]} size={16} />
                   {tpl.badge}
                 </span>
-                <span class="template-card__state">{isSelected ? t.home.selected : t.home.select}</span>
+                {/* The gold border and tick show the selection; the words are for screen readers. */}
+                <span class="visually-hidden">{isSelected ? t.home.selected : t.home.select}</span>
               </button>
             </li>
           );
         })}
       </ul>
-      <p class="gallery__selected" aria-live="polite">
+      <p class="gallery__selected visually-hidden" aria-live="polite">
         {format(t.home.selectedTemplate, { name: t.templates[selected].name })}
       </p>
     </section>

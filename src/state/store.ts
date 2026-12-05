@@ -20,6 +20,7 @@ import {
   createEmptyDocument,
   hasUserContent,
   type BiodataDocument,
+  type ChoiceSource,
   type Customization,
   type FamilyDetails,
   type Lang,
@@ -40,6 +41,8 @@ export const biodata = signal<BiodataDocument>(createEmptyDocument());
 export const storageStatus = signal<StorageStatus>('ok');
 export const loadOutcome = signal<LoadResult['status'] | null>(null);
 export const photoError = signal(false);
+/** Bumped whenever the stored photo changes, so views reload it even if `hasPhoto` stays true. */
+export const photoVersion = signal(0);
 /**
  * What the form shows about saving. Never claims 'saved' unless a write actually succeeded:
  * idle (nothing entered yet) · saving (a change is waiting for the debounce) · saved ·
@@ -178,6 +181,17 @@ export function updatePersonal<K extends Exclude<keyof PersonalDetails, 'hasPhot
   update((d) => ({ ...d, personal: { ...d.personal, [key]: value } }));
 }
 
+/** Sets religion or complexion together with how it was chosen (none when cleared). */
+export function setChoice(field: 'religion' | 'complexion', value: string, source: ChoiceSource | undefined): void {
+  update((d) => {
+    const personal = { ...d.personal, [field]: value };
+    const marker = `${field}Choice` as const;
+    if (source) personal[marker] = source;
+    else delete personal[marker];
+    return { ...d, personal };
+  });
+}
+
 export function updateFamily<K extends keyof FamilyDetails>(key: K, value: FamilyDetails[K]): void {
   update((d) => ({ ...d, family: { ...d.family, [key]: value } }));
 }
@@ -213,7 +227,10 @@ export async function setPhoto(photo: Blob | null): Promise<boolean> {
     return false;
   }
   photoError.value = false;
-  update((d) => ({ ...d, photoCrop: null, personal: { ...d.personal, hasPhoto: photo !== null } }));
+  batch(() => {
+    update((d) => ({ ...d, photoCrop: null, personal: { ...d.personal, hasPhoto: photo !== null } }));
+    photoVersion.value++;
+  });
   return true;
 }
 
@@ -241,6 +258,7 @@ export async function startOver(): Promise<void> {
     biodata.value = createEmptyDocument(uiLanguage.peek());
     loadOutcome.value = 'empty';
     photoError.value = false;
+    photoVersion.value++;
     saveState.value = storageStatus.peek() === 'unavailable' ? 'unavailable' : 'idle';
   });
 }

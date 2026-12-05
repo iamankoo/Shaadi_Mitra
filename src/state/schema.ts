@@ -9,6 +9,7 @@ export type Lang = 'en' | 'hi';
 export const LANGS: readonly Lang[] = ['en', 'hi'];
 
 export type Gender = 'male' | 'female' | '';
+export type ChoiceSource = 'preset' | 'custom';
 
 export const TEMPLATE_IDS = ['template-1', 'template-2', 'template-3', 'template-4'] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
@@ -30,6 +31,14 @@ export interface PersonalDetails {
   education: string;
   occupation: string;
   contactNumber: string;
+  /**
+   * How religion / complexion were chosen: picked from the list ('preset', printed in the biodata
+   * language) or typed under "Other" ('custom', printed exactly). Absent when empty and in drafts
+   * saved before this marker existed: those store only the text, so a value that equals a preset
+   * label cannot be told apart from the same word typed by hand — it is printed as stored.
+   */
+  religionChoice?: ChoiceSource;
+  complexionChoice?: ChoiceSource;
   /** The photo itself lives in IndexedDB (storage/photoStore.ts). */
   hasPhoto: boolean;
 }

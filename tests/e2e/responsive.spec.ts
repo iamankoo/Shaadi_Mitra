@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createEmptyDocument } from '../../src/state/schema';
+import { maximalDoc } from './helpers/biodata';
 
 /**
  * Responsive requirement (owner decision D21): every screen must work from 320px phones to
@@ -65,6 +66,9 @@ const SCREENS = [
   { name: 'form-family', hash: '#/create/family', selector: '[data-screen="editor"][data-step="2"]', chooseLanguage: true, form: true, seed: 'personal' },
   { name: 'form-family-errors', hash: '#/create/family', selector: '[data-screen="editor"][data-step="2"]', chooseLanguage: true, form: true, seed: 'personal', submit: true },
   { name: 'form-family-filled', hash: '#/create/family', selector: '[data-screen="editor"][data-step="2"]', chooseLanguage: true, form: true, seed: 'family' },
+  // Phase 5: the builder with a full biodata — the preview panel, and the "content too long" state.
+  { name: 'builder-preview', hash: '#/create', selector: '[data-screen="editor"]', chooseLanguage: true, form: true, builder: 'full' },
+  { name: 'builder-too-long', hash: '#/create', selector: '[data-screen="editor"]', chooseLanguage: true, form: true, builder: 'long' },
   // Phase 2: export controls (Download PDF / Print / Save as PDF) and the scaled A4 preview.
   { name: 'pdf-lab', hash: '#/dev/pdf-lab', selector: '[data-screen="dev-pdf-lab"]', chooseLanguage: true },
 ] as const;
@@ -144,7 +148,7 @@ async function inspectLayout(page: Page): Promise<LayoutReport> {
 
     // Text inside controls and headings must not be cut off (Hindi in buttons especially).
     const clipped: string[] = [];
-    for (const el of document.querySelectorAll('button, .btn, nav a, .lang-switch__option, h1, h2, .template-card__name, .template-card__badge, .features__text, summary, .field__label, .field__hint, .field__error, .choice, .progress__step, .save-status')) {
+    for (const el of document.querySelectorAll('button, .btn, nav a, .lang-switch__option, h1, h2, .template-card__name, .template-card__badge, .features__text, summary, .field__label, .field__hint, .field__error, .choice, .progress__step, .save-status, .builder-tabs__tab, .template-picker__name, .preview__warning, .preview__note, .preview__design')) {
       if (!visible(el)) continue;
       // Glyph ascenders/descenders may exceed a tight line box by a pixel or two without being
       // cut; vertical overflow counts when the element clips it or when a whole line spills out.
@@ -210,6 +214,13 @@ test.describe('responsive layout (D21)', () => {
             // still holds the empty draft would (correctly) send the user back to step 1.
             await page.reload();
           }
+          if ('builder' in screen) {
+            await page.waitForTimeout(600);
+            const doc = maximalDoc(lang.code, 'template-4');
+            if (screen.builder === 'long') doc.family.address = Array.from({ length: 60 }, (_, i) => `Line ${i}`).join('\n').slice(0, 500);
+            await page.evaluate((d) => localStorage.setItem('shaadi-mitra:document', JSON.stringify(d)), doc);
+            await page.reload();
+          }
           await page.goto(`/${screen.hash}`);
           await page.reload(); // a hash change alone does not re-read saved preferences
           await expect(page.locator(screen.selector)).toBeVisible();
@@ -218,6 +229,21 @@ test.describe('responsive layout (D21)', () => {
             await expect(page.locator('.field__error:not([hidden])').first()).toBeVisible();
           }
           await expect(page.locator('html')).toHaveAttribute('lang', lang.code === 'hi' ? 'hi-IN' : 'en-IN');
+
+          if ('builder' in screen) {
+            // Split view only from 1024 px; below it, tabs (and here, the Preview one).
+            await expect(page.getByRole('tablist')).toHaveCount(vp.width >= 1024 ? 0 : 1);
+            if (vp.width < 1024) await page.locator('#tab-preview').click();
+            const sheet = page.getByTestId('preview-sheet');
+            await expect(sheet).toBeVisible();
+            await expect(page.locator('#name')).toBeVisible({ visible: vp.width >= 1024 });
+            await page.evaluate(() => document.fonts.ready);
+            await expect(page.locator('[data-bio-content]')).toHaveAttribute('data-overflow', String(screen.builder === 'long'));
+            await expect(page.getByTestId('overflow-warning')).toHaveCount(screen.builder === 'long' ? 1 : 0);
+            const box = (await sheet.boundingBox())!;
+            expect(Math.abs(box.width / box.height - 210 / 297), `A4 ratio @ ${vp.name}`).toBeLessThan(0.002);
+            expect(await page.locator('[data-biodata-page]').evaluate((el) => [(el as HTMLElement).offsetWidth, (el as HTMLElement).offsetHeight]), 'never reflowed').toEqual([794, 1123]);
+          }
 
           const report = await inspectLayout(page);
           const where = `${screen.name} @ ${vp.name} (${lang.code})`;
@@ -234,8 +260,9 @@ test.describe('responsive layout (D21)', () => {
           }
 
           if ('form' in screen && (vp.width === 320 || vp.width === 1920)) {
+            const dir = 'builder' in screen ? 'phase-5-evidence' : 'phase-4-evidence';
             // Phase 4 evidence (git-ignored): the form steps at the narrowest and widest viewport.
-            await page.screenshot({ path: `phase-4-evidence/screens/${screen.name}-${vp.name}-${lang.code}.png`, fullPage: true });
+            await page.screenshot({ path: `${dir}/screens/${screen.name}-${vp.name}-${lang.code}.png`, fullPage: true });
           }
           if (vp.width <= 414 || vp.width >= 1920 || vp.width === 768) {
             await page.screenshot({ path: testInfo.outputPath(`${screen.name}-${vp.name}-${lang.code}.png`), fullPage: true });

@@ -123,7 +123,7 @@ const ORNAMENTS = [
   // Brand mark (couple line-art with heart) and wordmarks, from the desktop splash screens.
   { out: 'brand/logo-mark.webp', file: 'splash pc.png', box: { left: 688, top: 66, width: 300, height: 250 }, ink: GOLD, width: 400 },
   { out: 'brand/wordmark-en.webp', file: 'splash pc.png', box: { left: 470, top: 322, width: 730, height: 155 }, ink: GOLD, width: 900 },
-  { out: 'brand/wordmark-hi.webp', file: 'splash hindi pc.png', box: { left: 530, top: 318, width: 610, height: 150 }, ink: GOLD, width: 800 },
+  { out: 'brand/wordmark-hi.webp', file: 'splash hindi pc.png', box: { left: 530, top: 307, width: 610, height: 166 }, ink: GOLD, width: 800 },
   // Gold leaf sprig (mirror it in CSS for the other side). The gold swoosh that overlaps the
   // crop's top-left corner is erased above the given polyline.
   {
@@ -131,8 +131,8 @@ const ORNAMENTS = [
     erase: [[0, 246], [60, 176], [120, 128], [262, 40]],
   },
   // Copper mandala corners (used on maroon only).
-  { out: 'ornaments/mandala-top-right.webp', file: 'splash pc.png', box: { left: 1300, top: 0, width: 372, height: 315 }, ink: COPPER, lo: 0.35, hi: 1, width: 480 },
-  { out: 'ornaments/mandala-bottom-left.webp', file: 'splash pc.png', box: { left: 0, top: 570, width: 335, height: 371 }, ink: COPPER, lo: 0.35, hi: 1, width: 440 },
+  { out: 'ornaments/mandala-top-right.webp', file: 'splash pc.png', box: { left: 1300, top: 0, width: 372, height: 315 }, ink: COPPER, lo: 0.35, hi: 1, width: 480, small: 240 },
+  { out: 'ornaments/mandala-bottom-left.webp', file: 'splash pc.png', box: { left: 0, top: 570, width: 335, height: 371 }, ink: COPPER, lo: 0.35, hi: 1, width: 440, small: 240 },
 ];
 
 async function buildOrnaments() {
@@ -141,6 +141,11 @@ async function buildOrnaments() {
     await mkdir(path.dirname(target), { recursive: true });
     const img = await keyed(o.file, o.box, o);
     await img.webp({ quality: 88, alphaQuality: 90, effort: 6 }).toFile(target);
+    // A narrower copy for small screens, where the ornament is drawn about 112 px wide.
+    if (o.small) {
+      const narrow = await keyed(o.file, o.box, { ...o, width: o.small });
+      await narrow.webp({ quality: 88, alphaQuality: 90, effort: 6 }).toFile(target.replace(/\.webp$/, `-${o.small}.webp`));
+    }
   }
 }
 

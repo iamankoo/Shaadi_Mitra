@@ -166,7 +166,7 @@ approves.
 | `typecheck`, `test`, `build` green; originals unchanged; no new dependencies | ✅ |
 | Owner approval | ✅ approved 2026-11-30 |
 
-## Phase 3 — Splash, language selection & homepage
+## Phase 3 — Splash, language selection & homepage ✅ COMPLETE (2026-12-05)
 **Build**
 - Splash (desktop + mobile, EN + HI) faithful to the mockups; language choice persisted.
 - Homepage: header/nav, hero with arched photo frame, 4-feature strip, template gallery,
@@ -188,6 +188,26 @@ approves.
   1024 px, top nav above; hero image keeps its aspect; template cards keep A4 proportions.
 
 **Exit:** owner sign-off on side-by-side screenshots vs. mockups.
+
+**Closed 2026-12-05.** The owner approved all eight corrected comparisons and accepted the final passing
+Lighthouse set as the closure criterion, with the reproducibility caveat below on record.
+
+**Visual sign-off and Lighthouse (2026-12-05)** — the owner approved the eight corrected comparisons.
+On the final build every page met performance median ≥ 95, accessibility 100, LCP median ≤ 2.5 s and
+CLS median 0.000, after loading-priority and small-screen image changes; an earlier set on the same build
+scored performance 74–78 on this laptop (docs/phase-3-lighthouse-report.md).
+
+**Visual corrections (2026-12-05, before the sign-off)** — after the owner's review the splash and homepage were brought closer
+to the mockups (report §7): designs and main button on the first screen at 1672 × 941 and 412 × 915, no
+split words, new comparisons in `phase-3-evidence/side-by-side/closure-2/`, 8 baselines regenerated.
+Browser and responsive suites pass. At that time sign-off was pending and Lighthouse performance ≥ 95 was not confirmed
+for that build (loaded machine; report §7.6). The notes below are earlier history.
+
+**Closure update (2026-12-04)** — full report: [docs/phase-3-report.md](docs/phase-3-report.md). Lighthouse
+mobile medians 97–99 performance, 100 accessibility; splash and homepage validated on Chromium, Firefox,
+WebKit and phone emulations (current code, not retroactive to the original commit); eight mockup-vs-baseline
+comparisons in `phase-3-evidence/side-by-side/closure/`. At that time visual sign-off was pending; one
+mid-word break found at 412 px (English) awaits a decision. The 2026-11-30 results below are historical.
 
 **Results (2026-11-30, awaiting owner review — not committed).**
 - **Splash:** rebuilt from the mockups (logo, wordmark, tagline, ring divider, mandalas, leaves,
@@ -218,12 +238,12 @@ approves.
 | Language switch on every screen in the Login/Sign Up slot; no login/theme (D1, D2) | ✅ |
 | Four real templates with D19 names, no "Classic" card (D6) | ✅ |
 | Resume prompt when a draft exists | ✅ |
-| Visual baselines at 1672 × 941 and 412 × 915 (EN + HI) | ✅ created — **pending owner approval** |
+| Visual baselines at 1672 × 941 and 412 × 915 (EN + HI) | ✅ regenerated after the visual corrections; approved with the comparisons (2026-12-05); all 8 pass |
 | Keyboard navigation | ✅ (gallery by Tab + Enter/Space; focus moves to new screens) |
-| Lighthouse ≥ 95 performance/accessibility (mobile) | ❌ **not run** — the tool needs a one-off `npx lighthouse` download that was not permitted in this session; substitute measurements above |
+| Lighthouse ≥ 95 performance/accessibility (mobile) | ✅ accepted by the owner: final set 97–99 median, accessibility 100 (2026-12-05). Caveat: earlier sets on the same build scored lower (docs/phase-3-lighthouse-report.md §D) |
 | No horizontal scroll 320–1920 px; Hindi never clipped in buttons | ✅ (24 viewport × language runs) |
 | Responsive (D21): bottom nav < 1024, top nav ≥ 1024, hero aspect, A4 cards | ✅ |
-| Owner sign-off on side-by-side screenshots vs. mockups | ⏳ pending (`phase-3-evidence/side-by-side/`) |
+| Owner sign-off on side-by-side screenshots vs. mockups | ✅ approved 2026-12-05 (`phase-3-evidence/side-by-side/closure-2/`) |
 
 ## Phase 4 — Details form & autosave ✅ approved and complete (2026-12-04)
 **Build**
@@ -283,7 +303,7 @@ approves.
 | Responsive (D21): both steps at all 8 viewports × EN/HI, ≥ 44 px, `tel`/`date`, Hindi labels never truncated | ✅ |
 | **Data entered on mobile survives app switch / reload on a real Android and iPhone** | ✅ **passed** — manual test by the owner on a real Android phone and a real iPhone (reported 2026-12-04) |
 
-## Phase 5 — Templates & live preview
+## Phase 5 — Templates & live preview ✅ COMPLETE (2026-12-05)
 **Build**
 - Template registry for the 4 original templates, one entry per file — `template 1.png` to
   `template 4.png` — each a separate design (D6): background, palette, safe area, header area,
@@ -303,6 +323,31 @@ approves.
   reflowed); preview fully visible and scrollable on 320 px phones; split view only ≥ 1024 px.
 
 **Exit:** all 16 visual baselines approved by owner.
+
+**Closed 2026-12-05** on the owner's authorisation of final closure, which covers the visual baselines.
+Last change: saved drafts are never shortened on load (report §13). Final tests: 340 unit; Chromium
+desktop, Pixel 7 emulation, Firefox, WebKit and iPhone 15 emulation suites pass; the PDF-spike suite was
+not re-run on the final code (owner asked for no further test runs). The notes below are history.
+
+**Results (2026-12-04)** — full report:
+[docs/phase-5-report.md](docs/phase-5-report.md). The owner reviewed all 32 scenarios and asked for two
+corrections, now implemented: overflow never loses anything (every cut entry is named and shown in full
+outside the page) and standard religion/complexion presets print in the biodata language (custom text
+unchanged). Updated test counts: report §11.
+- Four templates (one file each in `src/templates/`), live-text A4 page, builder with split view ≥ 1024 px
+  and Form / Preview tabs below, design picker, overflow step-down (11 → 8.8 pt) with a bilingual
+  "content too long" warning.
+- Tests: 295 unit; `preview.spec.ts` 19 on Chromium desktop, Pixel 7 emulation, WebKit, Firefox and iPhone 15
+  emulation; visual matrix 32 (16 for approval + 16 supplementary, Q-P5-1); responsive 25/25; earlier-phase
+  and PDF suites pass; Phase 3 baselines unchanged.
+
+**Exit criteria status**
+| Criterion | Status |
+|---|---|
+| Template registry for the four originals; A4 page; EN/HI labels; split view / tabs; switcher keeps data; empty fields hidden; overflow handling | ✅ |
+| Visual regression matrix; typing updates the preview within one frame; template switch preserves data | ✅ |
+| Responsive (D21): exact 210:297 at every viewport, preview visible and scrollable at 320 px, split view only ≥ 1024 px | ✅ |
+| **All 16 visual baselines approved by the owner** | ✅ closed by the owner's authorisation (2026-12-05); preset translation approved separately |
 
 ## Phase 6 — Photo upload & editor
 **Build**
@@ -351,6 +396,9 @@ Scope is exactly owner decision D5:
 
 ## Phase 8 — Production PDF export (Hindi & English)
 **Build**
+- **Developer-support popup** (owner requirement, noted 2026-12-05): to be built in this phase, not
+  before. Its content, trigger and wording are not yet recorded in the repository; the owner supplies
+  them when Phase 8 starts.
 Both options from D20, for all 4 templates and both languages:
 - **Primary "Download PDF"** (image-based): one tap, saves
   `<username>_BIO-DATA_ARIL-Labs.pdf` exactly. Buttons "Download English PDF" and

@@ -9,7 +9,7 @@ import { RouteLink, TopNav } from './nav';
  */
 const WORDMARKS = {
   en: { src: '/images/brand/wordmark-en.webp', width: 700, height: 141 },
-  hi: { src: '/images/brand/wordmark-hi.webp', width: 587, height: 150 },
+  hi: { src: '/images/brand/wordmark-hi.webp', width: 587, height: 164 },
 } as const;
 
 export function Header() {

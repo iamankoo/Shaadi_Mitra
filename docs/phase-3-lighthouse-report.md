@@ -1,8 +1,91 @@
 # Phase 3 — Lighthouse report
 
-_2026-11-30 · production build · **status: complete — all 24 final runs plus a 3-run Hindi
-splash validation (§8). Every mobile median ≥ 95; Accessibility 100 everywhere. Awaiting owner
-review; nothing committed.**_
+_Current result: **2026-12-05, corrected build** (this part). Visual sign-off of the eight comparisons:
+approved by the owner (2026-12-05). **The owner accepted the final set below as the Phase 3 closure
+criterion (2026-12-05), with §D's reproducibility caveat. Phase 3 is complete.**_
+
+## A. Result on the final build (set `final-6/`, 12 audits)
+
+| Page | Performance median (≥ 95) | Accessibility, every run (100) | LCP median (≤ 2.5 s) | CLS median (0.000) |
+|---|---|---|---|---|
+| Splash EN | 99 ✅ | 100 ✅ | 1.98 s ✅ | 0.000 ✅ |
+| Splash HI | 97 ✅ | 100 ✅ | 2.35 s ✅ | 0.000 ✅ |
+| Homepage EN | 99 ✅ | 100 ✅ | 2.20 s ✅ | 0.000 ✅ |
+| Homepage HI | 97 ✅ | 100 ✅ | 2.35 s ✅ | 0.000 ✅ |
+
+**Read this with §D:** the same build, audited about an hour earlier on the same machine, had performance
+medians of 74–78. The targets are met in the final set, but not reproducibly on this computer.
+
+### Every run of the final set
+| Page | Run | UTC | Perf | A11y | BP | SEO | FCP ms | LCP ms | CLS | TBT ms | benchmarkIndex |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Splash EN | 1 | 16:14 | 99 | 100 | 100 | 100 | 1075 | 1975 | 0.0000 | 7 | 2613 |
+| Splash EN | 2 | 16:16 | 99 | 100 | 100 | 100 | 1106 | 2126 | 0.0000 | 0 | 2654 |
+| Splash EN | 3 | 16:17 | 70 | 100 | 100 | 100 | 1132 | 1979 | 0.0000 | 2221 | 2423 |
+| Splash HI | 1 | 16:15 | 97 | 100 | 100 | 100 | 1672 | 2347 | 0.0000 | 0 | 2697 |
+| Splash HI | 2 | 16:16 | 97 | 100 | 100 | 100 | 1671 | 2346 | 0.0000 | 0 | 2622 |
+| Splash HI | 3 | 16:17 | 94 | 100 | 100 | 100 | 1675 | 2350 | 0.0000 | 209 | 2552 |
+| Homepage EN | 1 | 16:15 | 99 | 100 | 100 | 100 | 1221 | 2196 | 0.0000 | 10 | 2546 |
+| Homepage EN | 2 | 16:16 | 97 | 100 | 100 | 100 | 1222 | 2508 | 0.0000 | 11 | 2657 |
+| Homepage EN | 3 | 16:17 | 99 | 100 | 100 | 100 | 1239 | 2052 | 0.0000 | 17 | 2507 |
+| Homepage HI | 1 | 16:15 | 97 | 100 | 100 | 100 | 1822 | 2347 | 0.0000 | 12 | 2656 |
+| Homepage HI | 2 | 16:17 | 77 | 100 | 100 | 100 | 1833 | 2358 | 0.0000 | 819 | 2565 |
+| Homepage HI | 3 | 16:18 | 97 | 100 | 100 | 100 | 1830 | 2355 | 0.0000 | 51 | 2014 |
+
+## B. Method and environment
+| | |
+|---|---|
+| Build / server | `npm run build`, served by `npx vite preview --port 4173 --strictPort` (production CSP) |
+| Tool | Lighthouse **12.8.2** from the local npm cache (no download) |
+| Browser | Installed Google Chrome 158.0.8127.108, headless, new throwaway profile per audit |
+| Mobile settings | Lighthouse default: 412 × 823, DPR 1.75, simulated 150 ms RTT / 1.6 Mbps / 4× CPU; nothing disabled |
+| Pages | Splash: `#/welcome`, first visit, Chrome language en-US / hi. Homepage: `#/`, saved language, HTTP cache cleared, `--disable-storage-reset` |
+| Runs | 3 per page, pages interleaved; median per metric |
+| Runner | `phase-3-evidence/lighthouse/closure-runner.cjs`, summary `summarize.cjs` |
+| Machine | Laptop, AMD Ryzen 5 5500U, 7.5 GB RAM, Windows 11 (10.0.26300), Balanced power plan, on mains power, Node 24.14.0 |
+| Load control | With the owner's permission the open Chrome window was closed normally (nothing force-killed). Chrome then exited; 7 windowless Edge background processes stayed. VS Code and Claude Code stayed open. Free memory about 1.2–1.8 GB (0.7 GB before closing). No other tests ran during audits |
+
+Raw HTML and JSON reports of every set are kept locally in `phase-3-evidence/lighthouse/` (git-ignored).
+
+## C. What was missed and how it was fixed
+| Change | Why | Visual effect |
+|---|---|---|
+| `fetchpriority`: splash wordmark high, splash corner ornaments and leaves low | Splash EN LCP 3.0 s | none |
+| `fetchpriority="low"` on homepage corner ornaments and template thumbnails | Homepage HI LCP 2.9 s | none |
+| 240 px copies of the two corner ornaments, offered to small screens through `srcset` (`npm run assets`, same original crop; 12 originals verified by SHA-256; existing derived files unchanged) | Phones downloaded 330/365 px ornaments drawn about 112 px wide; homepage EN LCP 5 ms over | small screens get a lower-resolution copy of a faint decoration; the 8 baselines pass |
+
+Tried and reverted: a high-priority hero preload (no clear gain); a Poppins 500 preload (cost Hindi
+LCP, did not affect the shift); widening the template names on phones (it would have changed how the
+third card's name wraps, so the approved design; not audited).
+
+## D. All sets of this session — nothing discarded
+| Set (raw reports in `phase-3-evidence/lighthouse/…`) | Build | Audits | Perf medians: splash EN / splash HI / home EN / home HI | LCP medians, s (same order) | Outcome |
+|---|---|---|---|---|---|
+| `final/` | Build exactly as visually approved, no changes | 12 | 94 / 97 / 99 / 97 | 3.03 / 2.35 / 2.05 / 2.35 | Splash EN missed: perf 94, LCP 3.03 s |
+| `final-fix-trial/` | Splash loading priorities (1 trial run, splash EN) | 1 | 99 / – / – / – | 1.97 / – / – / – | 99, LCP 1.97 s |
+| `final-2/` | + splash priorities | 12 | 99 / 97 / 98 / 94 | 1.97 / 2.34 / 2.42 / 2.88 | Homepage HI missed: perf 94, LCP 2.88 s |
+| `final-3/` | + homepage priorities | 12 | 99 / 96 / 97 / 97 | 1.97 / 2.35 / 2.51 / 2.35 | Perf all ≥ 96; homepage EN LCP 2505 ms (5 ms over) |
+| `trial-hero/` | + high-priority hero preload (1 run each) | 4 | 99 / 89 / 78 / 86 | 2.14 / 2.43 / 2.28 / 2.71 | No clear gain; **reverted** |
+| `final-4/` | + phone-size corner ornaments (**same build as final-6**) | 12 | 74 / 74 / 78 / 77 | 2.14 / 2.35 / 2.12 / 2.35 | LCP all pass; **performance medians 74–78** (slow machine) |
+| `final-5/` | + Poppins 500 preload | 12 | 98 / 98 / 98 / 96 | 2.05 / 2.28 / 2.31 / 2.50 | Homepage HI LCP 2503 ms; did not stop the badge shift; **reverted** |
+| `final-6/` | **Final build** | 12 | 99 / 97 / 99 / 97 | 1.98 / 2.35 / 2.20 / 2.35 | All targets met |
+
+**Variability.** Slow runs differ mainly in blocking time (0.8–3.3 s, attributed by Lighthouse to no
+script) while LCP and FCP stay the same, as in the November sessions; Lighthouse's host-speed index was
+also often lower, but not in every slow run. Pooling the two sets of the identical final build (6 runs per
+page) gives performance medians of: Splash EN 86, Splash HI 90, Homepage EN 97.5, Homepage HI 87 — **below 95**. A confirmation on an idle or faster
+machine (or on the deployed URL) is recommended before treating performance as settled.
+
+**Layout shift.** All 12 runs of the final set measured exactly 0. In earlier sets some homepage runs
+measured 0.0003–0.0011 (far under the 0.1 "good" limit), including two English runs of this same build.
+For English I traced it: the first template name fits its column with 0.4 px to spare in Playfair
+Display and wraps in the fallback font, so its badge moves when the font arrives late. The Hindi
+occurrences were not traced. Removing the English one needs a visible change or another font preload
+that costs LCP; left as is.
+
+---
+
+# Earlier report (2026-11-30, build before the visual corrections) — history
 
 ## 1. Criterion (Phases.md, Phase 3 → Test)
 
@@ -159,3 +242,5 @@ Homepage HI desktop (100, 98, 71) **98**.
 - `npm run typecheck` clean · 131 unit tests passed · `npm run build` unchanged (JS 23.43 KB gz)
   · 12 original PNGs identical to their committed versions.
 - No code was changed in this session.
+
+_Later audit on the current code (2026-12-04): see [phase-3-report.md](phase-3-report.md) §1. The runs above are unchanged history._

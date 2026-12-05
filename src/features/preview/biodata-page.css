@@ -1,0 +1,159 @@
+/*
+ * The A4 biodata page. Absolute units (mm / pt) only, so its layout is the same on every screen,
+ * in print and in export; colours and a few sizes come from the template as custom properties.
+ * `--bio-fit` is the overflow step-down multiplier set by BiodataPage.
+ *
+ * Every selector is `.bio .x` with explicit text properties: app typography (which follows the UI
+ * language) must never leak into the document.
+ */
+.bio {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--bio-page);
+  color: var(--bio-value);
+  font-family: 'Noto Sans Devanagari', 'Poppins', sans-serif;
+  font-size: 11pt;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.45;
+  text-align: left;
+  text-transform: none;
+  overflow-wrap: anywhere;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.bio.bio--en {
+  font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+}
+
+/* Devanagari needs more room for matras and stacked conjuncts. */
+.bio.bio--hi {
+  line-height: 1.58;
+}
+
+.bio *,
+.bio *::before,
+.bio *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Artwork as an <img> (it prints even with "Background graphics" off). */
+.bio .bio__bg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 210mm;
+  height: 297mm;
+  display: block;
+  max-width: none;
+}
+
+/* The safe area. Anything that cannot fit even at the smallest size is cut here — never over the
+   artwork — and the app warns about it next to the preview. */
+.bio .bio__content {
+  position: absolute;
+  overflow: hidden;
+}
+
+.bio .bio__flow {
+  --bio-fit: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--bio-section-gap) * var(--bio-fit));
+  font-size: calc(11pt * var(--bio-fit));
+}
+
+.bio .bio__title {
+  margin-bottom: calc(var(--bio-title-gap) * var(--bio-fit) - var(--bio-section-gap) * var(--bio-fit));
+  color: var(--bio-title);
+  font-family: 'Playfair Display', 'Noto Sans Devanagari', serif;
+  font-size: calc(var(--bio-title-size) * var(--bio-fit));
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.bio.bio--hi .bio__title {
+  font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+
+.bio .bio__intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 5mm;
+}
+
+.bio .bio__intro-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.bio .bio__photo-frame {
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-style: solid;
+  border-color: var(--bio-photo-border);
+  background: var(--bio-photo-fill);
+}
+
+.bio .bio__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bio .bio__heading {
+  color: var(--bio-heading);
+  font-size: 1.22em;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.bio.bio--hi .bio__heading {
+  line-height: 1.55;
+}
+
+.bio .bio__rule {
+  width: 30mm;
+  height: 0.4mm;
+  margin: 0.6mm 0 1.6mm;
+  background: var(--bio-rule);
+}
+
+.bio .bio__rows {
+  display: flex;
+  flex-direction: column;
+  gap: calc(0.7mm * var(--bio-fit));
+}
+
+.bio .bio__row {
+  display: grid;
+  grid-template-columns: var(--bio-label-width) minmax(0, 1fr);
+}
+
+.bio .bio__label {
+  color: var(--bio-label);
+  font-weight: 500;
+  padding-right: 1.5mm;
+}
+
+.bio .bio__value {
+  display: grid;
+  grid-template-columns: 4mm minmax(0, 1fr);
+  color: var(--bio-value);
+}
+
+/* Values exactly as typed: line breaks and spacing are kept; long words wrap. */
+.bio .bio__text {
+  white-space: pre-wrap;
+}

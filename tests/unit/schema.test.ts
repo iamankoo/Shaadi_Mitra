@@ -115,13 +115,13 @@ describe('sanitizeDocument', () => {
     expect(sanitizeDocument(raw)!.personal.name).toBe('<img src=x onerror=alert(1)>');
   });
 
-  it('caps very long text', () => {
-    const raw = JSON.parse(JSON.stringify(filledDoc()));
-    raw.personal.education = 'x'.repeat(10_000);
-    raw.family.address = 'y'.repeat(10_000);
-    const d = sanitizeDocument(raw)!;
-    expect(d.personal.education.length).toBe(500);
-    expect(d.family.address.length).toBe(1000);
+  it('never shortens saved text, however long', () => {
+    const d = filledDoc();
+    const long = (c: string) => `${c.repeat(10_000)} END`;
+    for (const k of ['name', 'religion', 'complexion', 'education', 'occupation', 'contactNumber'] as const) d.personal[k] = long(k[0]!);
+    for (const k of Object.keys(d.family) as (keyof typeof d.family)[]) d.family[k] = long('क');
+    d.customization = { labelOverrides: { title: { en: long('t'), hi: long('प') } } };
+    expect(sanitizeDocument(JSON.parse(JSON.stringify(d)))).toEqual(d);
   });
 });
 

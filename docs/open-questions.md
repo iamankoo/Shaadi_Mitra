@@ -1,9 +1,9 @@
-# Phase 3 questions — open (owner review needed)
+# Phase 3 questions (Phase 3 closed 2026-12-05)
 
 | # | Question | What was done / proposed default |
 |---|---|---|
-| Q-P3-1 | **Visual baselines.** Phases.md compares against "approved baselines". | 8 baselines created (`tests/e2e/visual.spec.ts-snapshots/`, splash + home × desktop/mobile × EN/HI). Owner reviews them with `phase-3-evidence/side-by-side/` and approves, or asks for changes. |
-| Q-P3-2 | **Lighthouse ≥ 95.** Running it needs a one-off `npx lighthouse` download (not a project dependency); that action was not permitted in this session. | Owner runs `npx lighthouse http://localhost:4173/ --preset=…` once (or allows it), or accepts the substitute measurements (LCP/CLS under emulated slow 4G) until Phase 9. |
+| Q-P3-1 | **Visual baselines.** Phases.md compares against "approved baselines". | **Resolved 2026-12-05: the owner approved the eight corrected comparisons** (`phase-3-evidence/side-by-side/closure-2/`) and their baselines. |
+| Q-P3-2 | **(Resolved 2026-12-04: run, targets met — phase-3-report.md §1.)** **Lighthouse ≥ 95.** Running it needs a one-off `npx lighthouse` download (not a project dependency); that action was not permitted in this session. | Owner runs `npx lighthouse http://localhost:4173/ --preset=…` once (or allows it), or accepts the substitute measurements (LCP/CLS under emulated slow 4G) until Phase 9. |
 | Q-P3-3 | **Template badge "Most Popular" (Royal Maroon).** The mockup's badge claims popularity that a new product cannot back up. | Replaced by a descriptive badge: "Floral Border" / "फूलों वाला बॉर्डर". Names (D19) unchanged. Restore the mockup wording if preferred. |
 | Q-P3-4 | **Help content.** Phase 0 Q3 makes Features/Help homepage sections; Phase 9 lists Help/FAQ content. | A short 5-question Help section was added now so the Help link is never dead; Phase 9 can extend it. |
 | Q-P3-5 | **Splash flow.** The mockups show one "Get Started" button, but the first visit must also choose a language (locked requirement 1). | "Get Started · Choose your language" above two buttons, हिन्दी and English, each of which saves the choice and continues. The browser's language is highlighted. |
@@ -30,6 +30,32 @@ Raised by the Phase 2 PDF validation ([phase-2-pdf-report.md](phase-2-pdf-report
 Phase 0 audit questions and the owner's decisions. **All questions are closed.** Items that the
 owner did not answer individually were closed on 2026-11-30 by adopting the default proposed in
 the audit (marked *default adopted*). New questions that arise later go in a new section.
+
+# Phase 5 — owner decisions (review of all 32 visual combinations, 2026-12-04)
+
+The corrections for Q-P5-4 and Q-P5-5 are implemented and **await the owner's review**; Phase 5 is not
+yet approved.
+
+| # | Question | Owner's direction | Status |
+|---|---|---|---|
+| Q-P5-1 | Visual matrix | Retain all 32 combinations as the full visual test matrix. | decided — unchanged |
+| Q-P5-2 | Minimal-data layout | Keep content top-aligned; do not centre or enlarge to fill space. | decided — unchanged |
+| Q-P5-3 | Design properties | Current colours, margins, title sizes and photo placement approved. | **approved** |
+| Q-P5-4 | Overflow | Never silently clip or hide entered information. | ✅ implemented and closed with Phase 5 (2026-12-05); saved drafts are no longer shortened on load |
+| Q-P5-5 | Preset translations | Standard presets follow the biodata language; custom "Other" text preserved exactly. | ✅ translation approved; old ambiguous values print as stored; closed with Phase 5 (2026-12-05) |
+| Q-P5-6 | Page language | Follows the Biodata Language selection; the header switch never changes a filled biodata. | decided — was already the behaviour; now covered by tests |
+
+---
+
+# Phase 3 closure (2026-12-05) — **closed by the owner**
+
+| # | Question | Decision |
+|---|---|---|
+| Q-P3-1 | Visual sign-off | **Approved:** all eight corrected comparisons. |
+| Q-P3-7 | Is one passing Lighthouse set enough? | **Accepted** as the closure criterion; the weaker earlier sets stay on record ([phase-3-lighthouse-report.md](phase-3-lighthouse-report.md)). Worth re-measuring on the deployed site later (Phase 9). |
+| Q-P3-8 | Rare homepage badge shift (CLS ≤ 0.0011 in some slow runs) | Left as is; closed with the phase. |
+
+---
 
 # Phase 4 decisions — **approved by the owner (2026-12-02)**
 

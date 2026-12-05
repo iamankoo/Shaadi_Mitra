@@ -123,6 +123,7 @@ export const en = {
       siblings: 'Enter 0 if none.',
       photo: 'Optional. Positioning and cropping come in a later update.',
     },
+    legacyChoice: 'Saved by an earlier version, so it prints exactly as written here. To have it printed in the biodata language, choose “{option}” from the list above.',
     ageEmpty: 'Shown after you enter your date of birth',
     religionOther: 'Please type your religion',
     complexionOther: 'Please type your complexion',
@@ -152,7 +153,7 @@ export const en = {
     errorsToCheck: 'Please check these fields before continuing: {fields}.',
     photoSelected: 'Photo added',
     completeTitle: 'Your details are complete',
-    completeBody: 'Everything is saved on this device. Live preview and PDF download arrive in an upcoming update.',
+    completeBody: 'Everything is saved on this device. Check your live preview; PDF download arrives in an upcoming update.',
     editPersonal: 'Edit Personal Details',
   },
   validation: {
@@ -215,6 +216,19 @@ export const en = {
     languageHeading: 'Biodata language',
     languageHelp: 'Headings and labels on your biodata will be in this language. What you type is always kept exactly as you write it.',
     savedNote: 'Nothing is uploaded — your choices stay in this browser.',
+  },
+  /** The builder's live preview (Phase 5). Biodata headings/labels come from `biodata` below. */
+  preview: {
+    tabsLabel: 'Form or preview',
+    formTab: 'Form',
+    previewTab: 'Preview',
+    heading: 'Live preview',
+    view: 'View preview',
+    empty: 'Your details appear here as you type.',
+    reduced: 'The text size was reduced a little so that everything fits on one page.',
+    tooLongTitle: 'Content too long',
+    tooLongBody: 'Your details do not fit on one A4 page, even at the smallest text size. These entries are not fully shown on the page: {fields}. Their complete text is listed here. Please shorten some entries. Nothing you typed has been deleted.',
+    photoUnavailable: 'Your photo could not be loaded, so the biodata is shown without it.',
   },
   resume: {
     title: 'Continue your biodata?',

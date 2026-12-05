@@ -9,10 +9,11 @@ Hindi or English PDF.
 > 🔒 **Private by design.** No login, no sign-up, no server, no database. Your details and photo
 > never leave your device — everything runs in your browser and is saved only on your device.
 
-**Status:** Phases 1 (foundation), 2 (PDF export methods) and 3 (splash, homepage, gallery)
-complete. Phase 4 (two-step details form with autosave) is **approved and complete**, including the
-owner's manual test on a real Android phone and iPhone. It is published as a testing release, not the
-production release (Phase 10). Phase 5 is not started. See [Phases.md](Phases.md) and [docs/phase-4-report.md](docs/phase-4-report.md).
+**Status:** Phases 1 (foundation), 2 (PDF export methods), 3 (splash, homepage, gallery), 4 (two-step
+details form with autosave) and 5 (four templates and a live A4 preview) are **complete**. The app is
+published as a testing release, not the production release (Phase 10). Photo editing, inline
+customization and PDF download are not built yet (Phases 6–8). See [Phases.md](Phases.md),
+[docs/phase-3-report.md](docs/phase-3-report.md) and [docs/phase-5-report.md](docs/phase-5-report.md).
 
 ## Features (planned)
 
@@ -88,7 +89,7 @@ npm run deploy
 Alternatively, connect this GitHub repository in the Cloudflare dashboard with build command
 `npm run build` and output directory `dist`.
 
-## Testing release (Phase 4)
+## Testing release (Phases 3–5)
 
 **Open: https://shaadimitra.shaadi-mitra.workers.dev** (Cloudflare Workers Static Assets, Free plan).
 It is the static `dist/` described above; redeploy with `npm run deploy`. Drafts are stored per address,
@@ -114,6 +115,14 @@ What to try on a real **Android (Chrome)** and **iPhone (Safari)**:
 Everything stays in the browser (localStorage + IndexedDB); nothing is uploaded. Full checklist:
 [docs/phase-4-report.md](docs/phase-4-report.md) §9. Tell the maintainer what you saw; the exit
 criterion is only met once real Android and iPhone runs pass.
+
+## Templates and live preview (Phase 5)
+
+On *Create Biodata* choose one of the four original designs and fill the form: the A4 page updates as you
+type (side by side from 1024 px; *Form / Preview* tabs on phones). Empty fields are left off the page.
+Standard religion/complexion choices print in the biodata language; text you type is never translated.
+If the content cannot fit on one page even at the smallest size, the app names the entries and shows each
+in full beside the page. PDF download of this page comes in Phase 8. Review images: `node scripts/phase-5-contact-sheet.mjs`.
 
 ## Privacy
 

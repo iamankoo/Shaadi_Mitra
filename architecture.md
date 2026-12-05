@@ -67,15 +67,18 @@ src/
     form/                  EditorScreen (two steps, progress, save status, Start over), PersonalStep,
                            FamilyStep, reusable accessible fields, useStepForm (blur/continue
                            validation, live-region announcements, focus), PhotoSlot, ConfirmDialog
-    preview/               A4 preview, inline editing, customization panel
+    preview/               BiodataPage (the A4 page), content.ts, fit.ts (overflow), PreviewPane
+                           (uniform scaling, warnings), TemplatePicker, BuilderTabs
     photo/                 Upload, crop, zoom, pan, resize (pointer events + canvas)
     pdf/                   stage.ts, rasterize.ts, pdfWriter.ts, imagePdf.ts, download.ts
                            (primary); print.ts + print.css (secondary). Filename rule lives in
                            utils/filename.ts (shared by both).
     dev/                   Dev-only tools: type specimen, Phase 2 PDF lab (not in production)
   templates/
-    registry.ts            Template metadata (id, names en/hi, background, palette, layout)
-    layout/                Shared A4 page layout components
+    types.ts               Template shape and A4 geometry (mm)
+    template-1.ts … -4.ts  One definition per original design (artwork, palette, safe area,
+                           painted header, photo slot, sizes)
+    registry.ts            The four, in order
   styles/                  Design tokens (CSS custom properties), base, components
   utils/                   Dates/age, height formatting, sanitizing, debounce
 public/
@@ -180,13 +183,41 @@ copy of the data; the UI keeps only *touched / attempted* flags and the "Other" 
   the moment the value is valid), is linked with `aria-describedby`, announced in one polite
   live region, and the first invalid control receives focus. Typed values are never altered by
   validation. Messages are keys of `dictionary.validation` (EN + HI).
-- **Religion / complexion** pickers store the *label that was picked or typed* (D4: values print
-  as entered); "Other" reveals a text field. A preset is recognised in either language, so
-  switching the UI language keeps the same option selected without rewriting the value.
+- **Religion / complexion** pickers store the *label that was picked or typed* plus how it was chosen
+  (`religionChoice` / `complexionChoice`: `preset` | `custom`; optional, no schema bump). Only a
+  recorded preset prints in the biodata language (Q-P5-5); typed text prints exactly (D4). Drafts saved
+  without the record are ambiguous when the text equals a preset label, so they print as stored and the
+  form explains how to pick the preset.
+- **Saved text is never shortened.** Input limits apply to typing only; loading a draft keeps every
+  character, however long, and the form asks the user to shorten an over-long value themselves.
 - **Save status** (`saveState` signal): idle · saving · saved · unavailable · failed. "Saved" is
   only shown after a write succeeded.
 
 ### 5.2b Form → preview (Phase 5)
+- **One source of truth.** The form writes the `BiodataDocument` signal; `PreviewPane` renders
+  `BiodataPage` straight from it. No copy, no refresh button: Preact renders in a microtask and the
+  fit runs in a layout effect, so the page is up to date before the next animation frame.
+- **Page.** `content.ts` (pure) turns the document into title, sections and rows: empty fields and
+  sections are omitted; predefined headings, labels, gender, age and height units use the biodata
+  language; typed/picked values are passed through unchanged (`white-space: pre-wrap`). The page is
+  210 × 297 mm in absolute units with the artwork as an `<img>` layer and live text on top, restricted
+  to boxes, images, borders and text (what the Phase 2 rasterizer and print path support).
+- **Safe areas** are per template, measured on the derived artwork; a unit test asserts that no
+  border, corner-ornament or header ink lies inside them.
+- **Scaling.** Only a CSS transform: width-fit on phones, width- and height-fit in the sticky desktop
+  column; the page itself never reflows.
+- **Overflow** (`fit.ts`): font steps 1 / .95 / .9 / .85 / .8 of 11 pt, measured in unscaled layout
+  pixels, re-run on every change and when fonts load. Beyond the last step the page ends at the safe
+  area and the app shows every affected entry **in full** outside the document (Q-P5-4); in the split
+  view that column then scrolls by itself.
+- **Layout.** Split view from 1024 px; below, Form / Preview tabs. Both panels stay mounted (the hidden
+  one is `visibility: hidden`, zero height), so step, typed values, errors and overflow detection
+  survive switching. The tab is view state only; the step stays in the URL.
+- **Photo** is read from IndexedDB into an object URL (`usePhotoUrl`); a `photoVersion` signal makes a
+  *replaced* photo reload (Phase 4 kept showing the old thumbnail). An unreadable photo is omitted
+  from the page and reported beside it.
+- The Phase 2 PDF lab still renders its own two-template spike page; Phase 8 exports `BiodataPage`.
+
 Form inputs write into the document signal. The preview subscribes to the same signal, so it
 re-renders immediately. Inline edits in the preview (`contenteditable` on value/label spans,
 plain-text only) write back to the same fields — there is no second copy of the data.

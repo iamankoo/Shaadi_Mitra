@@ -2,8 +2,9 @@
  * Optional photo picker (Phase 4: selection only). The chosen picture is stored in IndexedDB by
  * the existing photo store; cropping, zoom and positioning are Phase 6.
  */
-import { useEffect, useRef, useState } from 'preact/hooks';
-import { biodata, loadPhoto, photoError, setPhoto, strings } from '../../state/store';
+import { useRef, useState } from 'preact/hooks';
+import { biodata, photoError, setPhoto, strings } from '../../state/store';
+import { usePhotoUrl } from '../photo/usePhotoUrl';
 import { errorMessage } from './fields';
 
 const MAX_BYTES = 15 * 1024 * 1024;
@@ -11,28 +12,9 @@ const MAX_BYTES = 15 * 1024 * 1024;
 export function PhotoSlot() {
   const t = strings.value.form;
   const has = biodata.value.personal.hasPhoto;
-  const [src, setSrc] = useState<string | null>(null);
+  const { url: src } = usePhotoUrl();
   const [invalid, setInvalid] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-
-  // Show a small preview of what is stored; always release the object URL.
-  useEffect(() => {
-    let url: string | null = null;
-    let cancelled = false;
-    if (!has) {
-      setSrc(null);
-      return;
-    }
-    void loadPhoto().then((blob) => {
-      if (cancelled || !blob) return;
-      url = URL.createObjectURL(blob);
-      setSrc(url);
-    });
-    return () => {
-      cancelled = true;
-      if (url) URL.revokeObjectURL(url);
-    };
-  }, [has]);
 
   const onPick = async (e: Event) => {
     const el = e.currentTarget as HTMLInputElement;

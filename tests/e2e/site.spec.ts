@@ -58,6 +58,26 @@ test.describe('splash and language choice', () => {
     await expect(page.locator('[data-screen="home"]')).toBeVisible();
   });
 
+  for (const lang of ['en', 'hi'] as const) {
+    test(`keyboard only: tab to the ${lang} button, Enter chooses it and the choice persists`, async ({ page, browserName }) => {
+      await page.goto('/');
+      await expect(page.locator('[data-screen="splash"]')).toBeVisible();
+      const label = lang === 'hi' ? 'हिन्दी' : 'English';
+      const button = page.getByRole('button', { name: label, exact: true });
+      // WebKit (like Safari) only tabs to buttons with Alt+Tab unless full keyboard access is on.
+      const key = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+      for (let i = 0; i < 6 && !(await button.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press(key);
+      await expect(button).toBeFocused();
+      expect(await button.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
+      await page.keyboard.press('Enter');
+      await expect(page.locator('[data-screen="home"]')).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('lang', lang === 'hi' ? 'hi-IN' : 'en-IN');
+      await page.reload();
+      await expect(page.locator('[data-screen="home"]')).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1 })).toContainText(DICT[lang].home.heroHighlight);
+    });
+  }
+
   test('a deep link opened before choosing a language continues to that page', async ({ page }) => {
     await page.goto('/#/help');
     await expect(page.locator('[data-screen="splash"]')).toBeVisible();
@@ -232,7 +252,92 @@ test.describe('Create Biodata entry', () => {
   });
 });
 
+test.describe('homepage fidelity to the mockups', () => {
+  /** Words that are broken over two lines (a mid-word break is a layout defect). */
+  const splitWords = (page: Page) =>
+    page.evaluate(() => {
+      const broken: string[] = [];
+      for (const el of document.querySelectorAll('.features__text strong, .features__text span, .template-card__name, .template-card__badge, .hero__actions .btn span, .section-heading h2')) {
+        for (const node of el.childNodes) {
+          if (node.nodeType !== 3) continue;
+          for (const match of node.textContent!.matchAll(/\S+/g)) {
+            const range = document.createRange();
+            range.setStart(node, match.index);
+            range.setEnd(node, match.index + match[0].length);
+            if (new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1) broken.push(match[0]);
+          }
+        }
+      }
+      return broken;
+    });
+
+  for (const lang of ['en', 'hi'] as const) {
+    test(`${lang}: no word is split in the features or template cards at any phone width and up`, async ({ page }) => {
+      await openAs(page, lang);
+      for (const width of [320, 360, 375, 390, 393, 400, 412, 414, 430, 768, 1024, 1366, 1672]) {
+        await page.setViewportSize({ width, height: 915 });
+        await page.evaluate(() => document.fonts.ready);
+        expect(await splitWords(page), `${width}px`).toEqual([]);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${width}px scroll`).toBeLessThanOrEqual(0);
+      }
+    });
+
+    test(`${lang}: the homepage does not shift after loading`, async ({ page, browserName }) => {
+      test.skip(browserName !== 'chromium', 'layout-shift entries are only reported by Chromium');
+      for (const [width, height] of [[412, 823], [1672, 941]] as const) {
+        await page.setViewportSize({ width, height });
+        await openAs(page, lang);
+        await page.waitForTimeout(1500);
+        const total = await page.evaluate(
+          () =>
+            new Promise<number>((resolve) => {
+              let sum = 0;
+              new PerformanceObserver((list) => {
+                for (const e of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!e.hadRecentInput) sum += e.value;
+              }).observe({ type: 'layout-shift', buffered: true });
+              setTimeout(() => resolve(sum), 300);
+            }),
+        );
+        expect(total, `${width}px`).toBeLessThan(0.02);
+      }
+    });
+
+    test(`${lang}: the four designs and "Create Your Biodata Now" are on the first screen at the mockup sizes`, async ({ page }) => {
+      for (const [width, height] of [[1672, 941], [412, 915]] as const) {
+        await page.setViewportSize({ width, height });
+        await openAs(page, lang);
+        await page.evaluate(() => document.fonts.ready);
+        const limit = width >= 1024 ? height : (await page.locator('.bottom-nav').boundingBox())!.y;
+        for (const target of [page.locator('.gallery__grid'), page.getByRole('button', { name: DICT[lang].home.ctaBottom })]) {
+          const box = (await target.boundingBox())!;
+          expect(box.y + box.height, `${width}×${height}`).toBeLessThanOrEqual(limit + 0.5);
+        }
+        await expect(page.locator('.template-card')).toHaveCount(4);
+        const tops = await page.locator('.template-card__frame').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+        expect(new Set(tops).size, 'four designs in one row').toBe(1);
+      }
+    });
+  }
+});
+
 test.describe('resume prompt', () => {
+  test('is offered in Hindi too: continue opens the saved draft; cancel keeps it', async ({ page }) => {
+    await openAs(page, 'hi');
+    await page.evaluate(async (u) => {
+      const s = await import(/* @vite-ignore */ u);
+      s.updatePersonal('name', 'परीक्षण');
+      s.flushAutosave();
+    }, STORE);
+    await page.reload();
+    await expect(page.getByRole('heading', { name: hi.resume.title })).toBeVisible();
+    await page.getByRole('button', { name: hi.resume.startNew }).click();
+    await expect(page.getByText(hi.common.confirmStartOver)).toBeVisible();
+    await page.getByRole('button', { name: hi.common.cancel }).click();
+    await page.getByRole('button', { name: hi.resume.continue }).click();
+    await expect(page.locator('[data-screen="editor"]')).toBeVisible();
+    await expect(page.locator('#name')).toHaveValue('परीक्षण');
+  });
+
   test('offers to continue a saved draft, or erase it after confirmation', async ({ page }) => {
     await openAs(page, 'en');
     await expect(page.getByRole('heading', { name: en.resume.title })).toHaveCount(0);

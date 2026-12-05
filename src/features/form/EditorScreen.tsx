@@ -1,11 +1,11 @@
 /**
- * Create Biodata (Phase 4): the two-step details form on top of the Phase 3 entry cards
- * (chosen design + biodata language). Step 1 is `#/create`, step 2 is `#/create/family`, so a
- * reload — or the browser's Back button — returns to the right step. All values live in the one
- * BiodataDocument in the store; this screen only decides which step to show.
+ * Create Biodata: the builder. Design and biodata language on top; below them the two-step
+ * details form (Phase 4) and the live A4 preview (Phase 5) — side by side from 1024 px, as
+ * Form / Preview tabs below. Step 1 is `#/create`, step 2 is `#/create/family`, so a reload — or
+ * the browser's Back button — returns to the right step. All values live in the one
+ * BiodataDocument in the store; the form and the preview both read it directly.
  *
- * The live preview (Phase 5) is not built yet: finishing step 2 confirms that the details are
- * complete and saved, and says plainly that preview and PDF come later.
+ * PDF download is not built yet (Phase 8) and the screen says so.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from '../../app/Icon';
@@ -14,7 +14,13 @@ import { navigate, route } from '../../app/router';
 import { htmlLang } from '../../i18n';
 import { validatePersonal } from '../../state/formValidation';
 import { LANGS, type Lang } from '../../state/schema';
-import { biodata, saveState, setOutputLanguage, startOver, strings, type SaveState } from '../../state/store';
+import { biodata, saveState, setOutputLanguage, startOver, strings, uiLanguage, type SaveState } from '../../state/store';
+import { BuilderTabs } from '../preview/BuilderTabs';
+import { PreviewPane } from '../preview/PreviewPane';
+import { TemplatePicker } from '../preview/TemplatePicker';
+import { builderTab, fitReport } from '../preview/state';
+import { DESKTOP_QUERY, useMediaQuery } from '../preview/useMediaQuery';
+import { getTemplate } from '../../templates/registry';
 import { ConfirmDialog } from './ConfirmDialog';
 import { FamilyStep } from './FamilyStep';
 import { PersonalStep } from './PersonalStep';
@@ -59,7 +65,11 @@ export function EditorScreen() {
   const [resetKey, setResetKey] = useState(0);
   const startOverButton = useRef<HTMLButtonElement>(null);
 
-  const tpl = t.templates[doc.templateId];
+  const ui = uiLanguage.value;
+  const desktop = useMediaQuery(DESKTOP_QUERY);
+  const tab = builderTab.value;
+  // In the split view an overflow list can make the preview column taller than the window.
+  const scrollingPreview = desktop && fitReport.value.overflow;
   const names: Record<Lang, string> = { en: t.language.english, hi: t.language.hindi };
 
   const goFamily = () => navigate('editor-family');
@@ -88,6 +98,7 @@ export function EditorScreen() {
     await startOver();
     setComplete(false);
     setResetKey((k) => k + 1); // remount the steps: empty values, no stale errors
+    builderTab.value = 'form';
     navigate('editor');
     announce(t.resume.cleared);
     startOverButton.current?.focus();
@@ -101,17 +112,15 @@ export function EditorScreen() {
       <div class="editor__entry">
         <section class="editor__card" aria-labelledby="entry-template">
           <h2 id="entry-template">{t.editor.templateHeading}</h2>
-          <div class="editor__template">
-            <img src={`/images/templates/${doc.templateId}-thumb.webp`} alt="" width="480" height="671" />
-            <div>
-              <p class="editor__template-name" data-testid="entry-template-name">
-                {tpl.name}
-              </p>
-              <RouteLink to="templates" class="btn btn--ghost">
-                <Icon name="grid" size={20} />
-                <span>{t.editor.changeTemplate}</span>
-              </RouteLink>
-            </div>
+          <TemplatePicker labelledBy="entry-template" />
+          <div class="editor__template-line">
+            <p class="editor__template-name" data-testid="entry-template-name">
+              {getTemplate(doc.templateId).name[ui]}
+            </p>
+            <RouteLink to="templates" class="btn btn--ghost editor__see-all">
+              <Icon name="grid" size={20} />
+              <span>{t.editor.changeTemplate}</span>
+            </RouteLink>
           </div>
         </section>
 
@@ -128,6 +137,14 @@ export function EditorScreen() {
         </section>
       </div>
 
+      {!desktop && <BuilderTabs />}
+
+      <div class="builder">
+        <div
+          id="panel-form"
+          class={`builder__form${!desktop && tab !== 'form' ? ' builder__panel--hidden' : ''}`}
+          {...(desktop ? {} : { role: 'tabpanel', 'aria-labelledby': 'tab-form' })}
+        >
       <Progress step={step} personalValid={personalValid} />
 
       <div class="editor__status">
@@ -155,11 +172,30 @@ export function EditorScreen() {
               <span>{t.form.completeTitle}</span>
             </h2>
             <p>{t.form.completeBody}</p>
-            <button type="button" class="btn btn--ghost" onClick={goPersonal}>
-              {t.form.editPersonal}
-            </button>
+            <div class="editor__complete-actions">
+              {!desktop && (
+                <button type="button" class="btn btn--primary" onClick={() => (builderTab.value = 'preview')}>
+                  {t.preview.view}
+                </button>
+              )}
+              <button type="button" class="btn btn--ghost" onClick={goPersonal}>
+                {t.form.editPersonal}
+              </button>
+            </div>
           </section>
         )}
+      </div>
+
+        </div>
+
+        <div
+          id="panel-preview"
+          class={`builder__preview${!desktop && tab !== 'preview' ? ' builder__panel--hidden' : ''}${scrollingPreview ? ' builder__preview--long' : ''}`}
+          {...(desktop ? {} : { role: 'tabpanel', 'aria-labelledby': 'tab-preview' })}
+          {...(scrollingPreview ? { role: 'region', 'aria-labelledby': 'preview-title', tabIndex: 0 } : {})}
+        >
+          <PreviewPane desktop={desktop} />
+        </div>
       </div>
 
       {/* One polite live region for validation and status announcements. */}

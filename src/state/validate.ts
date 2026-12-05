@@ -2,6 +2,9 @@
  * Turns untrusted saved data (from localStorage) into a well-formed BiodataDocument.
  * Every field is copied only if it has the right type and range; anything else falls back to
  * the empty default. Never throws.
+ *
+ * Saved text is never shortened here, however long: the form's inputs limit what can be typed,
+ * and cutting on load would be written back by the next autosave, losing the original for good.
  */
 import {
   FIELD_IDS,
@@ -30,11 +33,8 @@ import {
 
 type Obj = Record<string, unknown>;
 
-const MAX_TEXT = 500;
-const MAX_ADDRESS = 1000;
-
 export const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
-const str = (v: unknown, max = MAX_TEXT): string => (typeof v === 'string' ? v.slice(0, max) : '');
+const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const numIn = (v: unknown, min: number, max: number): number | undefined =>
   finite(v) && v >= min && v <= max ? v : undefined;
@@ -58,9 +58,11 @@ export function sanitizeHeight(v: unknown): Height {
   return { feet, inches: inches ?? 0 };
 }
 
+const isChoice = (v: unknown): v is 'preset' | 'custom' => v === 'preset' || v === 'custom';
+
 function sanitizePersonal(v: unknown, base: PersonalDetails): PersonalDetails {
   if (!isObj(v)) return base;
-  const dob = str(v.dateOfBirth, 10);
+  const dob = str(v.dateOfBirth).slice(0, 10); // a date, not free text
   return {
     name: str(v.name),
     gender: oneOf<Gender>(v.gender, ['male', 'female', '']) ?? '',
@@ -70,8 +72,11 @@ function sanitizePersonal(v: unknown, base: PersonalDetails): PersonalDetails {
     complexion: str(v.complexion),
     education: str(v.education),
     occupation: str(v.occupation),
-    contactNumber: str(v.contactNumber, 30),
+    contactNumber: str(v.contactNumber),
     hasPhoto: v.hasPhoto === true,
+    // Only kept when valid, so drafts without it are restored exactly as they were.
+    ...(isChoice(v.religionChoice) ? { religionChoice: v.religionChoice } : {}),
+    ...(isChoice(v.complexionChoice) ? { complexionChoice: v.complexionChoice } : {}),
   };
 }
 
@@ -84,8 +89,8 @@ function sanitizeFamily(v: unknown, base: FamilyDetails): FamilyDetails {
     motherOccupation: str(v.motherOccupation),
     sisters: str(v.sisters),
     brothers: str(v.brothers),
-    familyContactNumber: str(v.familyContactNumber, 30),
-    address: str(v.address, MAX_ADDRESS),
+    familyContactNumber: str(v.familyContactNumber),
+    address: str(v.address),
   };
 }
 
@@ -135,7 +140,7 @@ function sanitizeLabelOverride(v: unknown): LabelOverride | undefined {
   if (!isObj(v)) return undefined;
   const out: LabelOverride = {};
   for (const lang of LANGS) {
-    if (typeof v[lang] === 'string') out[lang] = (v[lang] as string).slice(0, 120);
+    if (typeof v[lang] === 'string') out[lang] = v[lang] as string;
   }
   return Object.keys(out).length ? out : undefined;
 }

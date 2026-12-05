@@ -49,9 +49,10 @@ export function Icon({ name, size = 24, class: className }: { name: IconName; si
 /** Two interlocking wedding rings, used in the gold dividers of the splash and hero. */
 export function Rings({ size = 34 }: { size?: number }) {
   return (
-    <svg class="rings" width={size} height={Math.round(size * 0.62)} viewBox="0 0 34 21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false">
-      <circle cx="12" cy="10.5" r="8.5" />
-      <circle cx="22" cy="10.5" r="8.5" />
+    <svg class="rings" width={size} height={Math.round(size * 0.74)} viewBox="0 -4 34 25" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="11" r="8.5" />
+      <circle cx="22" cy="11" r="8.5" />
+      <path d="M12-3.4 14.4-.8 12 1.8 9.6-.8zM22-3.4 24.4-.8 22 1.8 19.6-.8z" fill="currentColor" stroke="none" />
     </svg>
   );
 }

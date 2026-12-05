@@ -1,4 +1,4 @@
-/* Create Biodata (Phase 3 entry cards + Phase 4 details form). Mobile-first. */
+/* The Create Biodata builder: entry cards, details form and live preview. Mobile-first. */
 .screen.editor {
   max-width: 62rem;
 }
@@ -40,28 +40,13 @@
   color: var(--color-maroon-800);
 }
 
-.editor__template {
+.editor__template-line {
   display: flex;
-  gap: var(--space-3);
+  flex-wrap: wrap;
   align-items: center;
-}
-
-.editor__template img {
-  flex: none;
-  width: clamp(3.75rem, 16vw, 5rem);
-  aspect-ratio: 210 / 297;
-  height: auto;
-  object-fit: cover;
-  border-radius: var(--radius-sm);
-  box-shadow: 0 4px 12px rgb(42 20 16 / 0.18);
-}
-
-.editor__template > div {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  justify-content: space-between;
   gap: var(--space-2);
-  min-width: 0;
+  margin-top: var(--space-3);
 }
 
 .editor__template-name {
@@ -70,6 +55,79 @@
   font-size: var(--text-lg);
   font-weight: 700;
   color: var(--color-maroon-800);
+}
+
+.editor__see-all {
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
+}
+
+/* ---------- Design picker: the four originals ---------- */
+.template-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.template-picker__option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-2) var(--space-1);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1.5px #d8c3b3;
+  cursor: pointer;
+}
+
+/* The real radio covers the whole card, so the card is the touch target. */
+.template-picker__option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.template-picker__option img {
+  width: min(100%, 5rem);
+  height: auto;
+  aspect-ratio: 210 / 297;
+  object-fit: cover;
+  border-radius: 4px;
+  box-shadow: 0 3px 10px rgb(42 20 16 / 0.18);
+}
+
+.template-picker__name {
+  max-width: 100%;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+:lang(hi) .template-picker__name {
+  line-height: var(--leading-devanagari);
+}
+
+.template-picker__option:has(input:checked) {
+  background: var(--color-cream-100);
+  box-shadow: inset 0 0 0 3px var(--color-maroon-700);
+}
+
+.template-picker__option:has(input:checked) .template-picker__name {
+  font-weight: 700;
+  color: var(--color-maroon-800);
+}
+
+.template-picker__option:has(input:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .editor__langs {
@@ -246,6 +304,23 @@
 .form-grid {
   display: grid;
   gap: var(--space-4);
+}
+
+/* The form is as wide as its column (half the window in the split view), so its two-column
+   layout depends on that width, not on the window. */
+.editor__form {
+  container-type: inline-size;
+}
+
+@container (min-width: 34rem) {
+  .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4) var(--space-5);
+  }
+
+  .field--wide {
+    grid-column: 1 / -1;
+  }
 }
 
 .field {
@@ -576,15 +651,6 @@ textarea.field__control {
     padding: var(--space-5);
   }
 
-  .form-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-4) var(--space-5);
-  }
-
-  .field--wide {
-    grid-column: 1 / -1;
-  }
-
   .step-form__actions {
     flex-direction: row;
     justify-content: flex-end;
@@ -597,5 +663,128 @@ textarea.field__control {
 
   .progress__step {
     padding-bottom: var(--space-3);
+  }
+}
+
+.editor__complete-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* ---------- Builder: Form / Preview tabs below 1024 px, split view from there ---------- */
+.builder-tabs {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 8;
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding: var(--space-2) 0;
+  background: var(--color-bg);
+}
+
+.builder-tabs__tab {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: var(--space-1) var(--space-3);
+  border: 1.5px solid var(--color-maroon-700);
+  border-radius: var(--radius-pill);
+  background: var(--color-white);
+  color: var(--color-maroon-700);
+  font-weight: 600;
+}
+
+.builder-tabs__tab[aria-selected='true'] {
+  background: var(--gradient-maroon);
+  color: var(--color-gold-100);
+}
+
+.builder-tabs__flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--color-danger);
+  color: var(--color-white);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.builder {
+  position: relative;
+  min-width: 0;
+}
+
+.builder__form,
+.builder__preview {
+  min-width: 0;
+}
+
+.builder__preview {
+  padding-top: var(--space-3);
+}
+
+/* The inactive panel stays mounted and laid out (the preview keeps measuring overflow while the
+   user types) but takes no space and cannot be seen, focused or read. */
+.builder__panel--hidden {
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+@media (max-width: 1023.98px) {
+  /* Focused fields scroll clear of the header and the sticky tabs. */
+  .builder__form [id] {
+    scroll-margin-top: calc(var(--header-height) + 4.5rem);
+  }
+}
+
+@media (min-width: 360px) {
+  .template-picker {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .screen.editor {
+    max-width: var(--content-max);
+  }
+
+  .editor__entry {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .builder {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-6);
+    margin-top: var(--space-2);
+  }
+
+  .builder__preview {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-3));
+    padding: var(--space-5) 0 0;
+  }
+
+  /* "Content too long": the column stays in view (warning at its top) and scrolls by itself, so
+     the full text of every entry and the whole page stay reachable while editing. */
+  .builder__preview--long {
+    /* Short enough to stay fully below the header even when the page is scrolled to its end
+       and the footer has pushed the sticky column up. */
+    max-height: calc(100vh - var(--header-height) - 11rem);
+    min-height: 18rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: var(--space-2);
   }
 }
